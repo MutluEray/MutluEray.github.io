@@ -1,0 +1,627 @@
+{
+ "meta": {
+  "head": "SimNIBS 4.6 example head 'Ernie' (charm)",
+  "field_res_mm": {
+   "ti": 2,
+   "tus": 1
+  },
+  "value": "fraction of the planned field's reference (strongest 0.2 ml of brain)",
+  "ti_perturb_mm": 5.0,
+  "tus_perturb_mm": 3.0,
+  "tus_perturb_deg": 5.0
+ },
+ "targets": {
+  "LHip": {
+   "label": "Left hippocampus",
+   "volume_ml": 3.342,
+   "centroid_mm": [
+    -23.54,
+    7.05,
+    -0.68
+   ],
+   "map": {
+    "target": "LHip",
+    "TI_M1_V50_ml": 46.432,
+    "TI_M2_target_coverage": 0.0075,
+    "TI_M3_offtarget_fraction": 0.9995,
+    "TI_M4_cortex_exposure": 1.2703,
+    "TI_M5_hotspot_error_mm": 26.8482,
+    "TI_M6_max_hotspot_shift_mm": 3.5616,
+    "TI_M6_worst_abs_change_pct": 3.9963,
+    "TI_M6_worst_loss_pct": 3.9963,
+    "TI_S_hotspot_0p2ml_error_mm": 28.7555,
+    "TI_headroom": 0.4551,
+    "TI_target_median_Vm": 0.2276,
+    "TUS_M1_V50_ml": 2.294,
+    "TUS_M2_target_coverage": 0.1888,
+    "TUS_M3_offtarget_fraction": 0.7249,
+    "TUS_M4_cortex_exposure": 0.2541,
+    "TUS_M5_hotspot_error_mm": 7.4832,
+    "TUS_M6_max_hotspot_shift_mm": 6.9256,
+    "TUS_M6_worst_abs_change_pct": 32.8298,
+    "TUS_M6_worst_loss_pct": 32.8298,
+    "TUS_S_hotspot_0p2ml_error_mm": 7.0376,
+    "TUS_altskull_V50_ml": 2.214,
+    "TUS_altskull_coverage": 0.1822,
+    "TUS_approach": "postlat",
+    "TUS_binding_limit": "dT",
+    "TUS_headroom": 1.1901,
+    "TUS_skull": "CT",
+    "TUS_skull_dose_change_pct": -37.4986,
+    "TUS_stop": "max candidates",
+    "target_ml": 3.342,
+    "verdict_M1_V50_ml": "TUS",
+    "verdict_M2_target_coverage": "TUS",
+    "verdict_M3_offtarget_fraction": "no clear difference",
+    "verdict_M4_cortex_exposure": "TUS",
+    "verdict_M5_hotspot_error_mm": "TUS",
+    "verdict_M6_worst_abs_change_pct": "TI",
+    "verdict_headroom": "TUS"
+   },
+   "files": {
+    "target_edge": "data/LHip/target_edge.nii.gz",
+    "ti_base": "data/LHip/ti_base.nii.gz",
+    "dev_ti_base": "data/LHip/dev_ti_base.nii.gz",
+    "ti_e1_up5": "data/LHip/ti_e1_up5.nii.gz",
+    "dev_ti_e1_up5": "data/LHip/dev_ti_e1_up5.nii.gz",
+    "ti_e2_up5": "data/LHip/ti_e2_up5.nii.gz",
+    "dev_ti_e2_up5": "data/LHip/dev_ti_e2_up5.nii.gz",
+    "ti_e3_up5": "data/LHip/ti_e3_up5.nii.gz",
+    "dev_ti_e3_up5": "data/LHip/dev_ti_e3_up5.nii.gz",
+    "ti_e4_up5": "data/LHip/ti_e4_up5.nii.gz",
+    "dev_ti_e4_up5": "data/LHip/dev_ti_e4_up5.nii.gz",
+    "tus_base": "data/LHip/tus_base.nii.gz",
+    "tus_altskull": "data/LHip/tus_altskull.nii.gz",
+    "dev_tus_base": "data/LHip/dev_tus_base.nii.gz",
+    "tus_tx3": "data/LHip/tus_tx3.nii.gz",
+    "dev_tus_tx3": "data/LHip/dev_tus_tx3.nii.gz",
+    "tus_ty3": "data/LHip/tus_ty3.nii.gz",
+    "dev_tus_ty3": "data/LHip/dev_tus_ty3.nii.gz",
+    "tus_rx5": "data/LHip/tus_rx5.nii.gz",
+    "dev_tus_rx5": "data/LHip/dev_tus_rx5.nii.gz",
+    "tus_ry5": "data/LHip/tus_ry5.nii.gz",
+    "dev_tus_ry5": "data/LHip/dev_tus_ry5.nii.gz"
+   },
+   "ti": {
+    "target_median_Vm": 0.22755654156208038,
+    "electrodes_mm": {
+     "e1": [
+      -76.4,
+      20.68,
+      4.48
+     ],
+     "e2": [
+      -65.36,
+      74.97,
+      -9.86
+     ],
+     "e3": [
+      73.52,
+      53.11,
+      38.08
+     ],
+     "e4": [
+      -45.36,
+      -76.46,
+      -11.95
+     ]
+    },
+    "runs": {
+     "e1_up5": {
+      "dose_loss_pct": -1.075473509530367,
+      "hotspot_shift_mm": 1.8669822807641272
+     },
+     "e2_up5": {
+      "dose_loss_pct": 3.996282077860469,
+      "hotspot_shift_mm": 3.5616463889611505
+     },
+     "e3_up5": {
+      "dose_loss_pct": 0.0051133857786767045,
+      "hotspot_shift_mm": 0.582430253335105
+     },
+     "e4_up5": {
+      "dose_loss_pct": -0.00717940023471364,
+      "hotspot_shift_mm": 2.4730244640925
+     }
+    }
+   },
+   "tus": {
+    "approach": "posterolateral",
+    "skull": "CT",
+    "stop_reason": "max candidates",
+    "tip_mm": [
+     -23.54,
+     7.05,
+     -0.68
+    ],
+    "axis": [
+     -0.9481,
+     -0.3082,
+     0.0777
+    ],
+    "skin_to_target_mm": 58.5,
+    "altskull": {
+     "skull": "NONE",
+     "dose_change_pct": -37.49859324266479
+    },
+    "runs": {
+     "tx3": {
+      "dose_loss_pct": 17.83914105837151,
+      "hotspot_shift_mm": 3.5488695383177995
+     },
+     "ty3": {
+      "dose_loss_pct": 20.62126786034052,
+      "hotspot_shift_mm": 3.6675707218811744
+     },
+     "rx5": {
+      "dose_loss_pct": 32.82978226284661,
+      "hotspot_shift_mm": 5.44009880424979
+     },
+     "ry5": {
+      "dose_loss_pct": 2.298939270111555,
+      "hotspot_shift_mm": 6.925564958904074
+     }
+    }
+   }
+  },
+  "LThal": {
+   "label": "Left thalamus",
+   "volume_ml": 8.03,
+   "centroid_mm": [
+    -8.83,
+    8.41,
+    18.2
+   ],
+   "map": {
+    "target": "LThal",
+    "TI_M1_V50_ml": 57.247,
+    "TI_M2_target_coverage": 0.0,
+    "TI_M3_offtarget_fraction": 1.0,
+    "TI_M4_cortex_exposure": 2.0759,
+    "TI_M5_hotspot_error_mm": 45.8166,
+    "TI_M6_max_hotspot_shift_mm": 6.0451,
+    "TI_M6_worst_abs_change_pct": 6.4852,
+    "TI_M6_worst_loss_pct": -0.0068,
+    "TI_S_hotspot_0p2ml_error_mm": 45.065,
+    "TI_headroom": 0.4045,
+    "TI_target_median_Vm": 0.2023,
+    "TUS_M1_V50_ml": 1.949,
+    "TUS_M2_target_coverage": 0.1148,
+    "TUS_M3_offtarget_fraction": 0.5269,
+    "TUS_M4_cortex_exposure": 0.3185,
+    "TUS_M5_hotspot_error_mm": 13.2587,
+    "TUS_M6_max_hotspot_shift_mm": 6.4767,
+    "TUS_M6_worst_abs_change_pct": 45.1234,
+    "TUS_M6_worst_loss_pct": 45.1234,
+    "TUS_S_hotspot_0p2ml_error_mm": 8.6038,
+    "TUS_altskull_V50_ml": 1.963,
+    "TUS_altskull_coverage": 0.1086,
+    "TUS_approach": "postlat",
+    "TUS_binding_limit": "dT",
+    "TUS_headroom": 1.1869,
+    "TUS_skull": "CT",
+    "TUS_skull_dose_change_pct": -6.0574,
+    "TUS_stop": "max candidates",
+    "target_ml": 8.03,
+    "verdict_M1_V50_ml": "TUS",
+    "verdict_M2_target_coverage": "TUS",
+    "verdict_M3_offtarget_fraction": "no clear difference",
+    "verdict_M4_cortex_exposure": "TUS",
+    "verdict_M5_hotspot_error_mm": "TUS",
+    "verdict_M6_worst_abs_change_pct": "TI",
+    "verdict_headroom": "TUS"
+   },
+   "files": {
+    "target_edge": "data/LThal/target_edge.nii.gz",
+    "ti_base": "data/LThal/ti_base.nii.gz",
+    "dev_ti_base": "data/LThal/dev_ti_base.nii.gz",
+    "ti_e1_up5": "data/LThal/ti_e1_up5.nii.gz",
+    "dev_ti_e1_up5": "data/LThal/dev_ti_e1_up5.nii.gz",
+    "ti_e2_up5": "data/LThal/ti_e2_up5.nii.gz",
+    "dev_ti_e2_up5": "data/LThal/dev_ti_e2_up5.nii.gz",
+    "ti_e3_up5": "data/LThal/ti_e3_up5.nii.gz",
+    "dev_ti_e3_up5": "data/LThal/dev_ti_e3_up5.nii.gz",
+    "ti_e4_up5": "data/LThal/ti_e4_up5.nii.gz",
+    "dev_ti_e4_up5": "data/LThal/dev_ti_e4_up5.nii.gz",
+    "tus_base": "data/LThal/tus_base.nii.gz",
+    "tus_altskull": "data/LThal/tus_altskull.nii.gz",
+    "dev_tus_base": "data/LThal/dev_tus_base.nii.gz",
+    "tus_tx3": "data/LThal/tus_tx3.nii.gz",
+    "dev_tus_tx3": "data/LThal/dev_tus_tx3.nii.gz",
+    "tus_ty3": "data/LThal/tus_ty3.nii.gz",
+    "dev_tus_ty3": "data/LThal/dev_tus_ty3.nii.gz",
+    "tus_rx5": "data/LThal/tus_rx5.nii.gz",
+    "dev_tus_rx5": "data/LThal/dev_tus_rx5.nii.gz",
+    "tus_ry5": "data/LThal/tus_ry5.nii.gz",
+    "dev_tus_ry5": "data/LThal/dev_tus_ry5.nii.gz"
+   },
+   "ti": {
+    "target_median_Vm": 0.20225954055786133,
+    "electrodes_mm": {
+     "e1": [
+      -53.72,
+      89.64,
+      24.49
+     ],
+     "e2": [
+      -77.28,
+      13.82,
+      9.26
+     ],
+     "e3": [
+      -57.29,
+      -63.0,
+      -19.39
+     ],
+     "e4": [
+      -13.34,
+      67.99,
+      86.17
+     ]
+    },
+    "runs": {
+     "e1_up5": {
+      "dose_loss_pct": -6.485162735880401,
+      "hotspot_shift_mm": 6.045130305124161
+     },
+     "e2_up5": {
+      "dose_loss_pct": -2.407270199850897,
+      "hotspot_shift_mm": 4.992065169652038
+     },
+     "e3_up5": {
+      "dose_loss_pct": -0.07992935306906368,
+      "hotspot_shift_mm": 3.095311870951136
+     },
+     "e4_up5": {
+      "dose_loss_pct": -0.0068403274565032035,
+      "hotspot_shift_mm": 4.025803878976638
+     }
+    }
+   },
+   "tus": {
+    "approach": "posterolateral",
+    "skull": "CT",
+    "stop_reason": "max candidates",
+    "tip_mm": [
+     -8.83,
+     8.41,
+     18.2
+    ],
+    "axis": [
+     -0.8134,
+     -0.4856,
+     0.3203
+    ],
+    "skin_to_target_mm": 76.5,
+    "altskull": {
+     "skull": "NONE",
+     "dose_change_pct": -6.05744419708828
+    },
+    "runs": {
+     "tx3": {
+      "dose_loss_pct": -8.078847517338716,
+      "hotspot_shift_mm": 3.1928239851266453
+     },
+     "ty3": {
+      "dose_loss_pct": -12.824964479740775,
+      "hotspot_shift_mm": 3.035708319321871
+     },
+     "rx5": {
+      "dose_loss_pct": 7.639491732583004,
+      "hotspot_shift_mm": 6.296455352021486
+     },
+     "ry5": {
+      "dose_loss_pct": 45.1234380029312,
+      "hotspot_shift_mm": 6.476669668896202
+     }
+    }
+   }
+  },
+  "LSTN": {
+   "label": "Left subthalamic nucleus",
+   "volume_ml": 0.128,
+   "centroid_mm": [
+    -8.24,
+    15.38,
+    6.56
+   ],
+   "map": {
+    "target": "LSTN",
+    "TI_M1_V50_ml": 52.324,
+    "TI_M2_target_coverage": 0.9062,
+    "TI_M3_offtarget_fraction": 0.9978,
+    "TI_M4_cortex_exposure": 0.7209,
+    "TI_M5_hotspot_error_mm": 28.8123,
+    "TI_M6_max_hotspot_shift_mm": 5.7946,
+    "TI_M6_worst_abs_change_pct": 14.4131,
+    "TI_M6_worst_loss_pct": 14.4131,
+    "TI_S_hotspot_0p2ml_error_mm": 4.1112,
+    "TI_headroom": 0.4004,
+    "TI_target_median_Vm": 0.2002,
+    "TUS_M1_V50_ml": 1.864,
+    "TUS_M2_target_coverage": 0.8125,
+    "TUS_M3_offtarget_fraction": 0.9442,
+    "TUS_M4_cortex_exposure": 0.0621,
+    "TUS_M5_hotspot_error_mm": 14.9619,
+    "TUS_M6_max_hotspot_shift_mm": 5.8323,
+    "TUS_M6_worst_abs_change_pct": 79.6735,
+    "TUS_M6_worst_loss_pct": 79.6735,
+    "TUS_S_hotspot_0p2ml_error_mm": 11.7773,
+    "TUS_altskull_V50_ml": 1.857,
+    "TUS_altskull_coverage": 0.7891,
+    "TUS_approach": "suplat",
+    "TUS_binding_limit": "dT",
+    "TUS_headroom": 0.9077,
+    "TUS_skull": "CT",
+    "TUS_skull_dose_change_pct": 3.1816,
+    "TUS_stop": "stall",
+    "target_ml": 0.128,
+    "verdict_M1_V50_ml": "TUS",
+    "verdict_M2_target_coverage": "no clear difference",
+    "verdict_M3_offtarget_fraction": "no clear difference",
+    "verdict_M4_cortex_exposure": "TUS",
+    "verdict_M5_hotspot_error_mm": "TUS",
+    "verdict_M6_worst_abs_change_pct": "TI",
+    "verdict_headroom": "TUS"
+   },
+   "files": {
+    "target_edge": "data/LSTN/target_edge.nii.gz",
+    "ti_base": "data/LSTN/ti_base.nii.gz",
+    "dev_ti_base": "data/LSTN/dev_ti_base.nii.gz",
+    "ti_e1_up5": "data/LSTN/ti_e1_up5.nii.gz",
+    "dev_ti_e1_up5": "data/LSTN/dev_ti_e1_up5.nii.gz",
+    "ti_e2_up5": "data/LSTN/ti_e2_up5.nii.gz",
+    "dev_ti_e2_up5": "data/LSTN/dev_ti_e2_up5.nii.gz",
+    "ti_e3_up5": "data/LSTN/ti_e3_up5.nii.gz",
+    "dev_ti_e3_up5": "data/LSTN/dev_ti_e3_up5.nii.gz",
+    "ti_e4_up5": "data/LSTN/ti_e4_up5.nii.gz",
+    "dev_ti_e4_up5": "data/LSTN/dev_ti_e4_up5.nii.gz",
+    "tus_base": "data/LSTN/tus_base.nii.gz",
+    "tus_altskull": "data/LSTN/tus_altskull.nii.gz",
+    "dev_tus_base": "data/LSTN/dev_tus_base.nii.gz",
+    "tus_tx3": "data/LSTN/tus_tx3.nii.gz",
+    "dev_tus_tx3": "data/LSTN/dev_tus_tx3.nii.gz",
+    "tus_ty3": "data/LSTN/tus_ty3.nii.gz",
+    "dev_tus_ty3": "data/LSTN/dev_tus_ty3.nii.gz",
+    "tus_rx5": "data/LSTN/tus_rx5.nii.gz",
+    "dev_tus_rx5": "data/LSTN/dev_tus_rx5.nii.gz",
+    "tus_ry5": "data/LSTN/tus_ry5.nii.gz",
+    "dev_tus_ry5": "data/LSTN/dev_tus_ry5.nii.gz"
+   },
+   "ti": {
+    "target_median_Vm": 0.20019425451755524,
+    "electrodes_mm": {
+     "e1": [
+      -76.7,
+      19.84,
+      8.21
+     ],
+     "e2": [
+      -69.34,
+      26.04,
+      52.96
+     ],
+     "e3": [
+      47.42,
+      -72.64,
+      10.23
+     ],
+     "e4": [
+      24.71,
+      -78.91,
+      -39.67
+     ]
+    },
+    "runs": {
+     "e1_up5": {
+      "dose_loss_pct": 14.413125465625388,
+      "hotspot_shift_mm": 5.7946419216376075
+     },
+     "e2_up5": {
+      "dose_loss_pct": -2.080743261504625,
+      "hotspot_shift_mm": 1.7604615871980838
+     },
+     "e3_up5": {
+      "dose_loss_pct": -0.016840363052672558,
+      "hotspot_shift_mm": 3.483514748066957
+     },
+     "e4_up5": {
+      "dose_loss_pct": 5.917202698923396,
+      "hotspot_shift_mm": 2.508480615831024
+     }
+    }
+   },
+   "tus": {
+    "approach": "superolateral",
+    "skull": "CT",
+    "stop_reason": "stall",
+    "tip_mm": [
+     -8.24,
+     15.38,
+     6.56
+    ],
+    "axis": [
+     -0.9076,
+     0.0081,
+     0.4197
+    ],
+    "skin_to_target_mm": 74.5,
+    "altskull": {
+     "skull": "NONE",
+     "dose_change_pct": 3.1816460812272185
+    },
+    "runs": {
+     "tx3": {
+      "dose_loss_pct": 26.085317586467472,
+      "hotspot_shift_mm": 3.389764003584911
+     },
+     "ty3": {
+      "dose_loss_pct": 25.588420768335705,
+      "hotspot_shift_mm": 3.118673596258512
+     },
+     "rx5": {
+      "dose_loss_pct": 60.70970653199499,
+      "hotspot_shift_mm": 5.748310621391298
+     },
+     "ry5": {
+      "dose_loss_pct": 79.67351013999468,
+      "hotspot_shift_mm": 5.832293716883605
+     }
+    }
+   }
+  },
+  "LNAc": {
+   "label": "Left nucleus accumbens",
+   "volume_ml": 0.306,
+   "centroid_mm": [
+    -7.0,
+    37.03,
+    8.55
+   ],
+   "map": {
+    "target": "LNAc",
+    "TI_M1_V50_ml": 37.287,
+    "TI_M2_target_coverage": 0.0,
+    "TI_M3_offtarget_fraction": 1.0,
+    "TI_M4_cortex_exposure": 1.1224,
+    "TI_M5_hotspot_error_mm": 35.871,
+    "TI_M6_max_hotspot_shift_mm": 13.047,
+    "TI_M6_worst_abs_change_pct": 9.9382,
+    "TI_M6_worst_loss_pct": 9.9382,
+    "TI_S_hotspot_0p2ml_error_mm": 41.9671,
+    "TI_headroom": 0.4484,
+    "TI_target_median_Vm": 0.2242,
+    "TUS_M1_V50_ml": 4.105,
+    "TUS_M2_target_coverage": 0.6438,
+    "TUS_M3_offtarget_fraction": 0.952,
+    "TUS_M4_cortex_exposure": 0.0975,
+    "TUS_M5_hotspot_error_mm": 7.1623,
+    "TUS_M6_max_hotspot_shift_mm": 7.7825,
+    "TUS_M6_worst_abs_change_pct": 50.4015,
+    "TUS_M6_worst_loss_pct": 50.4015,
+    "TUS_S_hotspot_0p2ml_error_mm": 7.3648,
+    "TUS_altskull_V50_ml": 4.959,
+    "TUS_altskull_coverage": 0.0,
+    "TUS_approach": "frontal",
+    "TUS_binding_limit": "dT",
+    "TUS_headroom": 0.6557,
+    "TUS_skull": "CT",
+    "TUS_skull_dose_change_pct": -92.8624,
+    "TUS_stop": "max candidates",
+    "target_ml": 0.306,
+    "verdict_M1_V50_ml": "TUS",
+    "verdict_M2_target_coverage": "TUS",
+    "verdict_M3_offtarget_fraction": "no clear difference",
+    "verdict_M4_cortex_exposure": "TUS",
+    "verdict_M5_hotspot_error_mm": "TUS",
+    "verdict_M6_worst_abs_change_pct": "TI",
+    "verdict_headroom": "no clear difference"
+   },
+   "files": {
+    "target_edge": "data/LNAc/target_edge.nii.gz",
+    "ti_base": "data/LNAc/ti_base.nii.gz",
+    "dev_ti_base": "data/LNAc/dev_ti_base.nii.gz",
+    "ti_e1_up5": "data/LNAc/ti_e1_up5.nii.gz",
+    "dev_ti_e1_up5": "data/LNAc/dev_ti_e1_up5.nii.gz",
+    "ti_e2_up5": "data/LNAc/ti_e2_up5.nii.gz",
+    "dev_ti_e2_up5": "data/LNAc/dev_ti_e2_up5.nii.gz",
+    "ti_e3_up5": "data/LNAc/ti_e3_up5.nii.gz",
+    "dev_ti_e3_up5": "data/LNAc/dev_ti_e3_up5.nii.gz",
+    "ti_e4_up5": "data/LNAc/ti_e4_up5.nii.gz",
+    "dev_ti_e4_up5": "data/LNAc/dev_ti_e4_up5.nii.gz",
+    "tus_base": "data/LNAc/tus_base.nii.gz",
+    "tus_altskull": "data/LNAc/tus_altskull.nii.gz",
+    "dev_tus_base": "data/LNAc/dev_tus_base.nii.gz",
+    "tus_tx3": "data/LNAc/tus_tx3.nii.gz",
+    "dev_tus_tx3": "data/LNAc/dev_tus_tx3.nii.gz",
+    "tus_ty3": "data/LNAc/tus_ty3.nii.gz",
+    "dev_tus_ty3": "data/LNAc/dev_tus_ty3.nii.gz",
+    "tus_rx5": "data/LNAc/tus_rx5.nii.gz",
+    "dev_tus_rx5": "data/LNAc/dev_tus_rx5.nii.gz",
+    "tus_ry5": "data/LNAc/tus_ry5.nii.gz",
+    "dev_tus_ry5": "data/LNAc/dev_tus_ry5.nii.gz"
+   },
+   "ti": {
+    "target_median_Vm": 0.22419466823339462,
+    "electrodes_mm": {
+     "e1": [
+      -73.91,
+      50.11,
+      -3.39
+     ],
+     "e2": [
+      -56.92,
+      85.08,
+      24.34
+     ],
+     "e3": [
+      -73.01,
+      10.76,
+      49.18
+     ],
+     "e4": [
+      -21.25,
+      19.34,
+      95.49
+     ]
+    },
+    "runs": {
+     "e1_up5": {
+      "dose_loss_pct": 9.938184436374907,
+      "hotspot_shift_mm": 0.8257723657279878
+     },
+     "e2_up5": {
+      "dose_loss_pct": -7.630210758981182,
+      "hotspot_shift_mm": 13.047000613167762
+     },
+     "e3_up5": {
+      "dose_loss_pct": 1.4320650899120047,
+      "hotspot_shift_mm": 9.845050787070628
+     },
+     "e4_up5": {
+      "dose_loss_pct": -0.03581318537122513,
+      "hotspot_shift_mm": 0.31371293750535534
+     }
+    }
+   },
+   "tus": {
+    "approach": "frontal",
+    "skull": "CT",
+    "stop_reason": "max candidates",
+    "tip_mm": [
+     -7.0,
+     37.03,
+     8.55
+    ],
+    "axis": [
+     -0.2028,
+     0.9535,
+     -0.223
+    ],
+    "skin_to_target_mm": 70.5,
+    "altskull": {
+     "skull": "NONE",
+     "dose_change_pct": -92.86238464875933
+    },
+    "runs": {
+     "tx3": {
+      "dose_loss_pct": 28.825488272072842,
+      "hotspot_shift_mm": 3.4533860195466124
+     },
+     "ty3": {
+      "dose_loss_pct": 12.089143386956081,
+      "hotspot_shift_mm": 3.7234862696134643
+     },
+     "rx5": {
+      "dose_loss_pct": 50.40154130285435,
+      "hotspot_shift_mm": 7.782489961445502
+     },
+     "ry5": {
+      "dose_loss_pct": 28.056136222168515,
+      "hotspot_shift_mm": 6.5570286715859325
+     }
+    }
+   }
+  }
+ }
+}
