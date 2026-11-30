@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>What Does an Epilepsy Implant Actually Record? An Open, Verified Python Port of Neuropacify | Eray Mutlu</title>
+  <title>What Would an Epilepsy Implant Record? An Open, Verified Python Port of Neuropacify | Eray Mutlu</title>
   <meta name="description" content="An open Python port of Neuropacify that converts inpatient iEEG into the format of an RNS-class implant, matched sample for sample to the original, and used on 73 seizures to measure what the implant keeps and loses.">
-  <meta property="og:title" content="What Does an Epilepsy Implant Actually Record?">
+  <meta property="og:title" content="What Would an Epilepsy Implant Record?">
   <meta property="og:description" content="Inpatient iEEG converted to RNS format with an open, verified Python port of Neuropacify; 73 seizures from 20 patients show what survives.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://mutlueray.github.io/projects/ieeg2rns.html">
@@ -69,8 +69,8 @@
     <div class="wrap">
       <div class="project-head">
         <p class="crumbs"><a href="/projects.html">Projects</a> / Hardware and embedded systems</p>
-        <h1 class="page-title">What Does an Epilepsy Implant Actually Record? An Open, Verified Python Port of Neuropacify</h1>
-        <p class="lead">Responsive neurostimulators such as the NeuroPace RNS System decide when to stimulate from four 250&nbsp;Hz, 10-bit channels, not from the rich hospital recordings their detectors are usually designed on. I ported Neuropacify, the published method that converts hospital iEEG into the implant's format, from MATLAB to Python. The port reproduces the original sample for sample. On 73 seizures from 20 patients, the emulated implant keeps 5–94&nbsp;Hz, drops almost everything below 4&nbsp;Hz, and hides most of the onset of seizures that begin slowly.</p>
+        <h1 class="page-title">What Would an Epilepsy Implant Record? An Open, Verified Python Port of Neuropacify</h1>
+        <p class="lead">Responsive neurostimulators such as the NeuroPace RNS System record four bipolar channels at 250&nbsp;Hz and 10 bits, far less than the hospital recordings most seizure-detection research is built on. Neuropacify is the published method that converts hospital iEEG into the implant's format. I ported it from MATLAB to Python, and the port reproduces the original sample for sample. Applied to 73 hospital seizures from 20 patients, the emulated implant passes about 5–94&nbsp;Hz. Almost nothing below 4&nbsp;Hz survives, and for 14 of the 73 seizures that is where most of the onset change lies.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/MutluEray/ieeg2rns" target="_blank" rel="noopener">Code</a>
           <a class="btn" href="#use">Use it</a>
@@ -86,14 +86,14 @@
 
       <div class="stats-grid">
         <div class="stat"><div class="stat-value">28,750 / 28,750</div><div class="stat-label">output samples identical to the original method run in Octave on its own tutorial seizure</div></div>
-        <div class="stat"><div class="stat-value">5–94&nbsp;Hz</div><div class="stat-label">band the emulated implant keeps at half power or more (512&nbsp;Hz input)</div></div>
-        <div class="stat"><div class="stat-value">71&nbsp;%</div><div class="stat-label">median share of a seizure's onset change still visible in implant format (80&nbsp;% for fast onsets, 55&nbsp;% for theta/alpha onsets)</div></div>
-        <div class="stat"><div class="stat-value">2.7&nbsp;µV</div><div class="stat-label">median size of one 10-bit step at the electrode with the published gain</div></div>
+        <div class="stat"><div class="stat-value">5–94&nbsp;Hz</div><div class="stat-label">band the emulated implant passes at half power or more (512&nbsp;Hz input); the device's documented default is 4–90&nbsp;Hz</div></div>
+        <div class="stat"><div class="stat-value">14 of 73</div><div class="stat-label">seizures with most of their onset power increase below 4&nbsp;Hz, where the implant passes almost nothing</div></div>
+        <div class="stat"><div class="stat-value">69&nbsp;%</div><div class="stat-label">of the 68 seizures detected both ways where a simple line-length detector fired within 1&nbsp;s of its timing on the hospital recording</div></div>
       </div>
 
       <article class="project-body">
         <h2>The question</h2>
-        <p>An implanted seizure detector sees a small, filtered, low-resolution view of the brain: a few bipolar channels at 250 samples per second, 10-bit amplitude and a narrow dynamic range. Most detection research uses hospital recordings at 500–4,000 samples per second on dozens to hundreds of contacts. Neuropacify (Barkelew et&nbsp;al., <em>J Neural Eng</em> 2026) closes that gap. It derives the RNS System's filter response from patients who had both recordings and turns hospital iEEG into what the implant would have stored. Its code is MATLAB-only and needs several paid toolboxes.</p>
+        <p>An implanted seizure detector sees a small, filtered, low-resolution view of the brain: four bipolar channels at 250 samples per second (detection runs on up to two of them), 10-bit amplitude and a narrow dynamic range. Clinicians tune the device on its own recordings, but most seizure-detection research uses hospital recordings at 500–4,000 samples per second on dozens to hundreds of contacts. Neuropacify (Barkelew et&nbsp;al., <em>J Neural Eng</em> 2026) closes that gap. It derives the RNS System's filter response from patients who had both recordings and turns hospital iEEG into what the implant would have stored. Its code is MATLAB-only and needs several paid toolboxes.</p>
         <p>I asked two things. Can the transform be made open and checkable in Python? And what does a seizure lose on the way into the implant?</p>
 
         <h2>What I built</h2>
@@ -141,22 +141,22 @@
 
         <h2>What a seizure loses on the way in</h2>
         <figure>
-          <img src="/projects/ieeg2rns/fig1_traces.png" alt="Two seizures before and after conversion: a slow onset with a large DC shift that disappears in implant format, and a fast onset whose rhythm survives at reduced amplitude.">
-          <figcaption>Two seizures before (black) and after (blue) conversion. Top pair: a slow onset with a large DC shift, which the implant's high-pass filter removes. Bottom pair: a fast onset, whose rhythm survives. With the published gain, both use only a small part of the implant's 1,024 levels.</figcaption>
+          <img src="/projects/ieeg2rns/fig1_traces.png" alt="Two seizures before and after conversion: a slow onset whose slow shifts disappear in implant format, and a fast high-amplitude onset that survives but clips at the implant's range.">
+          <figcaption>Two seizures before (black) and after (blue) conversion; the blue y-axes are zoomed. Top: a slow onset. Its large slow shifts are removed by the implant's high-pass filter, and with a gain of ×0.07 the rest uses only 38 of 1,024 levels. Bottom: a fast, high-amplitude onset. Its rhythm survives, but with a gain of ×0.78 the largest waves clip at ±400&nbsp;µV. The two cases sit at opposite ends of the gain question below.</figcaption>
         </figure>
         <div class="fig-pair">
           <figure>
             <img src="/projects/ieeg2rns/fig0_frequency_response.png" alt="Power kept by the emulated implant at each frequency: near zero below 3 Hz, half at 5 Hz, close to one from 10 to 30 Hz, half again at 94 Hz.">
-            <figcaption>The emulated implant as a frequency response, measured with test sine waves. The low edge comes from the RNS filter; the high edge comes from the short anti-aliasing filter in the published resampling step, not from the device filter.</figcaption>
+            <figcaption>The emulated implant as a frequency response, measured with test sine waves. The low edge comes from the RNS filter. The high edge comes from the short anti-aliasing filter in the published resampling step, not from a modelled device filter. It lands close to the device's documented 90&nbsp;Hz low-pass.</figcaption>
           </figure>
           <figure>
-            <img src="/projects/ieeg2rns/fig3_signature.png" alt="Scatter of seizures: the larger the share of the onset change below 4 Hz, the less of it remains visible in implant format.">
-            <figcaption>The more of a seizure's onset change lies below 4&nbsp;Hz, the less of it the implant sees. Onset classes are automated (frequency of the largest power increase), not clinician labels.</figcaption>
+            <img src="/projects/ieeg2rns/fig3_signature.png" alt="One dot per seizure: the larger the share of the onset power increase below 4 Hz, the less of it remains visible in implant format; 14 of 73 seizures have most of it below 4 Hz.">
+            <figcaption>One dot per seizure. How much of the onset power increase stays visible follows almost entirely from how much of it lies below 4&nbsp;Hz (r = −0.93). Dots fall below the dashed line by the extra gamma roll-off. This follows from the filter rather than being new physiology; the point is which seizures, and how many, the implant would see poorly.</figcaption>
           </figure>
         </div>
         <ul>
-          <li><strong>Below 4&nbsp;Hz is gone.</strong> Delta power keeps 2–4&nbsp;% of its level and theta 60&nbsp;%, the same in every seizure, because the conversion acts as a fixed filter. DC shifts and slow onset waves vanish.</li>
-          <li><strong>The onset change survives in proportion to how fast it is.</strong> Fast onsets keep 80&nbsp;% of their onset change (45 seizures), theta/alpha onsets 55&nbsp;% (18), slow or unclear onsets 25–32&nbsp;% (10).</li>
+          <li><strong>Below 4&nbsp;Hz is gone.</strong> Delta power keeps 2–4&nbsp;% of its level and theta 60&nbsp;%, the same in every seizure, because the conversion acts as a fixed filter. Slow shifts and slow onset waves vanish, as expected from the device's documented 4&nbsp;Hz high-pass.</li>
+          <li><strong>One seizure in five starts mostly below 4&nbsp;Hz.</strong> For 14 of 73 seizures, more than half of the onset power increase lies below 4&nbsp;Hz; the implant shows them at 4–37&nbsp;% of their onset change. The measure is weighted by power, which favours low frequencies, so it is a worst-case view; a change measured in decibels would weigh fast activity more.</li>
           <li><strong>Gamma is attenuated by the resampling step.</strong> Power is halved at about 100&nbsp;Hz. On the 4,096&nbsp;Hz tutorial recording, aliasing from above 125&nbsp;Hz is 0.03&nbsp;% of the signal overall but 11&nbsp;% of the 80–125&nbsp;Hz band.</li>
           <li><strong>Resolution depends on the gain rule.</strong> With the published rule (median gain ×0.30), one step is 2.7&nbsp;µV at the electrode and the median seizure loses no samples to clipping in its first 10&nbsp;s (one seizure lost 38&nbsp;%). If the gain is applied the other way round, so that the resting 99.9th percentile sits at full scale, 3.2&nbsp;% of those samples clip (median). I have asked the authors which they intended.</li>
           <li><strong>A simple detector mostly does not notice.</strong> A line-length detector (2&nbsp;s windows, twice baseline, held 1&nbsp;s) fired within 1&nbsp;s of its native-data time in 69&nbsp;% of the 68 seizures detected in both versions. 13 seizures shifted by more than 3&nbsp;s, five of them from one patient whose seizures the detector found only long after the marked onset.</li>
@@ -181,7 +181,7 @@ out = convert_run("…_task-ictal_run-01_ieeg.edf",
           <li><strong>No patient here has an implant.</strong> The gain follows the published resting-data rule. A real device may be calibrated differently, which is what Neuropacify's manual calibration factor is for.</li>
           <li><strong>The 125&nbsp;Hz low-pass sits exactly at Nyquist.</strong> It is implemented as a pass-through, which is what a first-order filter becomes there. Two questions about the original are with the authors: this filter, and the direction of the gain.</li>
           <li><strong>The HUP recordings are 500–512&nbsp;Hz.</strong> They carry almost no activity above 125&nbsp;Hz, so high-frequency oscillations cannot be studied with them; the tutorial recording at 4,096&nbsp;Hz is used for that.</li>
-          <li><strong>Onset classes are automated proxies.</strong> Only 2 seizures fell in the slow class. Hospital seizures during medication withdrawal also differ from seizures at home.</li>
+          <li><strong>No clinician onset-pattern labels.</strong> The dataset marks onset times and contacts but not onset patterns (such as low-voltage fast activity), so the analysis groups seizures by spectrum, not by pattern. Hospital seizures during medication withdrawal also differ from seizures at home.</li>
         </ul>
 
         <div class="callout">The method and the original code belong to Barkelew, Stacey and colleagues; this project makes them usable from Python and checks them. The tutorial code is licensed CC BY-NC 4.0, so this port is free for non-commercial use with attribution.</div>
