@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Does an Epilepsy Implant Actually Record? An Open, Verified Python Port of Neuropacify | Eray Mutlu</title>
+  <meta name="description" content="An open Python port of Neuropacify that converts inpatient iEEG into the format of an RNS-class implant, matched sample for sample to the original, and used on 73 seizures to measure what the implant keeps and loses.">
+  <meta property="og:title" content="What Does an Epilepsy Implant Actually Record?">
+  <meta property="og:description" content="Inpatient iEEG converted to RNS format with an open, verified Python port of Neuropacify; 73 seizures from 20 patients show what survives.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/ieeg2rns.html">
+  <meta property="og:image" content="https://mutlueray.github.io/projects/ieeg2rns/fig1_traces.png">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .project-body h2 { font-family: var(--serif); font-weight: 500; font-size: 1.625rem; color: var(--ink); margin: 3rem 0 1rem; }
+    .project-body li { margin-bottom: 0.4rem; }
+    .stats-grid { display: grid; grid-template-columns: 1fr; margin: 2rem 0 1rem; }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 960px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .callout { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--signal); border-radius: 4px; padding: 1rem 1.25rem; max-width: var(--prose); margin: 1.5rem 0; font-size: 0.9375rem; }
+    .project-body figure { margin: 1.75rem 0 2rem; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; max-width: var(--prose); }
+    .fig-pair { display: grid; gap: 1.5rem; }
+    @media (min-width: 860px) { .fig-pair { grid-template-columns: 1fr 1fr; } }
+    .pipeline { width: 100%; height: auto; margin: 1.5rem 0 0.5rem; }
+    .pipeline text { font-family: inherit; }
+    .code { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 1rem 1.25rem; overflow-x: auto; font-size: 0.875rem; line-height: 1.55; max-width: var(--prose); }
+    .check { border-collapse: collapse; font-size: 0.9375rem; margin: 1rem 0; max-width: var(--prose); width: 100%; }
+    .check th, .check td { text-align: left; padding: 0.45rem 0.75rem 0.45rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .check th { font-weight: 500; color: var(--muted); font-size: 0.8125rem; }
+    .check td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .refs li { margin-bottom: 0.35rem; }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / Hardware and embedded systems</p>
+        <h1 class="page-title">What Does an Epilepsy Implant Actually Record? An Open, Verified Python Port of Neuropacify</h1>
+        <p class="lead">Responsive neurostimulators such as the NeuroPace RNS System decide when to stimulate from four 250&nbsp;Hz, 10-bit channels, not from the rich hospital recordings their detectors are usually designed on. I ported Neuropacify, the published method that converts hospital iEEG into the implant's format, from MATLAB to Python. The port reproduces the original sample for sample. On 73 seizures from 20 patients, the emulated implant keeps 5–94&nbsp;Hz, drops almost everything below 4&nbsp;Hz, and hides most of the onset of seizures that begin slowly.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/ieeg2rns" target="_blank" rel="noopener">Code</a>
+          <a class="btn" href="#use">Use it</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>Neuropacify tutorial iEEG (University of Michigan); HUP iEEG dataset, OpenNeuro ds004100 (20 patients, 73 seizures)</dd></div>
+          <div><dt>Methods</dt><dd>Signal-path emulation (MATLAB-compatible resampling, zero-phase Butterworth cascade, gain calibration, 10-bit quantisation), equivalence testing against a reference implementation, BIDS-iEEG / MNE-BIDS</dd></div>
+          <div><dt>Type</dt><dd>Independent open-source tool and characterisation study</dd></div>
+          <div><dt>Credit</dt><dd>Python port by me. Method and original MATLAB code: Barkelew, Kish, Sanger, Varshney, Dykstra, Brang, Netoff and Stacey (J Neural Eng 2026)</dd></div>
+        </dl>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-value">28,750 / 28,750</div><div class="stat-label">output samples identical to the original method run in Octave on its own tutorial seizure</div></div>
+        <div class="stat"><div class="stat-value">5–94&nbsp;Hz</div><div class="stat-label">band the emulated implant keeps at half power or more (512&nbsp;Hz input)</div></div>
+        <div class="stat"><div class="stat-value">71&nbsp;%</div><div class="stat-label">median share of a seizure's onset change still visible in implant format (80&nbsp;% for fast onsets, 55&nbsp;% for theta/alpha onsets)</div></div>
+        <div class="stat"><div class="stat-value">2.7&nbsp;µV</div><div class="stat-label">median size of one 10-bit step at the electrode with the published gain</div></div>
+      </div>
+
+      <article class="project-body">
+        <h2>The question</h2>
+        <p>An implanted seizure detector sees a small, filtered, low-resolution view of the brain: a few bipolar channels at 250 samples per second, 10-bit amplitude and a narrow dynamic range. Most detection research uses hospital recordings at 500–4,000 samples per second on dozens to hundreds of contacts. Neuropacify (Barkelew et&nbsp;al., <em>J Neural Eng</em> 2026) closes that gap. It derives the RNS System's filter response from patients who had both recordings and turns hospital iEEG into what the implant would have stored. Its code is MATLAB-only and needs several paid toolboxes.</p>
+        <p>I asked two things. Can the transform be made open and checkable in Python? And what does a seizure lose on the way into the implant?</p>
+
+        <h2>What I built</h2>
+        <svg class="pipeline" viewBox="0 0 960 150" role="img" aria-labelledby="pipe-t">
+          <title id="pipe-t">Pipeline: hospital iEEG, bipolar pair, resample to 250 Hz, RNS filter, gain, 10-bit quantisation, implant-format signal</title>
+          <g font-size="14" fill="#15232D">
+            <rect x="2" y="30" width="120" height="56" rx="4" fill="#fff" stroke="#15232D"/>
+            <text x="62" y="54" text-anchor="middle">Hospital iEEG</text><text x="62" y="73" text-anchor="middle" font-size="12" fill="#5F6B73">any rate, BIDS</text>
+            <rect x="150" y="30" width="120" height="56" rx="4" fill="#fff" stroke="#0B6B66"/>
+            <text x="210" y="54" text-anchor="middle">Bipolar pair</text><text x="210" y="73" text-anchor="middle" font-size="12" fill="#5F6B73">n − (n+1)</text>
+            <rect x="298" y="30" width="140" height="56" rx="4" fill="#fff" stroke="#0B6B66"/>
+            <text x="368" y="54" text-anchor="middle">Resample 250 Hz</text><text x="368" y="73" text-anchor="middle" font-size="12" fill="#5F6B73">MATLAB, N = 1</text>
+            <rect x="466" y="30" width="140" height="56" rx="4" fill="#fff" stroke="#0B6B66"/>
+            <text x="536" y="54" text-anchor="middle">RNS filter</text><text x="536" y="73" text-anchor="middle" font-size="12" fill="#5F6B73">HP 1 Hz + 4 Hz</text>
+            <rect x="634" y="30" width="120" height="56" rx="4" fill="#fff" stroke="#0B6B66"/>
+            <text x="694" y="54" text-anchor="middle">Gain</text><text x="694" y="73" text-anchor="middle" font-size="12" fill="#5F6B73">from resting iEEG</text>
+            <rect x="782" y="30" width="176" height="56" rx="4" fill="#0B6B66"/>
+            <text x="870" y="54" text-anchor="middle" fill="#fff">10-bit, ±400 µV</text><text x="870" y="73" text-anchor="middle" font-size="12" fill="#E3EFEE">what the implant stores</text>
+          </g>
+          <g stroke="#5F6B73" stroke-width="1.5" fill="none">
+            <path d="M122 58h24M270 58h24M438 58h24M606 58h24M754 58h24"/>
+          </g>
+          <g font-size="12" fill="#B7791F" text-anchor="middle">
+            <text x="368" y="112">gamma rolls off,</text><text x="368" y="128">&gt; 125 Hz gone or aliased</text>
+            <text x="536" y="112">&lt; 4 Hz removed</text>
+            <text x="694" y="112">sets resolution</text><text x="694" y="128">and clipping</text>
+          </g>
+        </svg>
+        <ul>
+          <li><strong>A Python package, <code>ieeg2rns</code>.</strong> Bipolar montage from iEEG channel labels; MATLAB-compatible resampling from any input rate; the published filter cascade; the published gain rule; 10-bit quantisation with saturation; RNS dynamic-range presets from the paper. It reads BIDS-iEEG through MNE-BIDS or takes plain arrays.</li>
+          <li><strong>A check against the original.</strong> The MATLAB scripts were run in GNU Octave on the authors' tutorial data. Two MATLAB-only functions needed stand-ins: <code>designfilt</code>, and <code>resample</code>, which takes a different fourth argument in Octave. The port was compared at every stage: resampled, filtered, gain and final 10-bit signal. Pass rule, fixed in advance: no sample may differ by more than one quantisation step.</li>
+          <li><strong>A characterisation on public data.</strong> 73 seizures from 20 patients of the HUP iEEG dataset, with clinician-marked seizure-onset contacts: 627 bipolar pairs that touch the onset zone, converted with each patient's own resting recording for the gain. For each seizure I measured the power kept per band, the share of the onset change still visible, clipping, aliasing and a simple line-length detector, before and after conversion.</li>
+        </ul>
+
+        <h2>Matches the original</h2>
+        <table class="check">
+          <tr><th>Stage (tutorial seizure, lah2/lmh1 pair)</th><th>Largest difference, Python vs original</th></tr>
+          <tr><td>Bipolar signal</td><td class="num">0 (exact)</td></tr>
+          <tr><td>Resampled to 250 Hz</td><td class="num">1.5 × 10<sup>−15</sup> of peak</td></tr>
+          <tr><td>RNS filter</td><td class="num">1.9 × 10<sup>−12</sup> of peak</td></tr>
+          <tr><td>Gain factor (from 33 resting epochs)</td><td class="num">0.4118418217 in both</td></tr>
+          <tr><td>Final 10-bit signal</td><td class="num">28,750 of 28,750 samples identical</td></tr>
+        </table>
+        <p class="small">This shows the port equals the original logic run in Octave. Equality with MATLAB itself needs one MATLAB output file, which I have asked the authors for.</p>
+
+        <h2>What a seizure loses on the way in</h2>
+        <figure>
+          <img src="/projects/ieeg2rns/fig1_traces.png" alt="Two seizures before and after conversion: a slow onset with a large DC shift that disappears in implant format, and a fast onset whose rhythm survives at reduced amplitude.">
+          <figcaption>Two seizures before (black) and after (blue) conversion. Top pair: a slow onset with a large DC shift, which the implant's high-pass filter removes. Bottom pair: a fast onset, whose rhythm survives. With the published gain, both use only a small part of the implant's 1,024 levels.</figcaption>
+        </figure>
+        <div class="fig-pair">
+          <figure>
+            <img src="/projects/ieeg2rns/fig0_frequency_response.png" alt="Power kept by the emulated implant at each frequency: near zero below 3 Hz, half at 5 Hz, close to one from 10 to 30 Hz, half again at 94 Hz.">
+            <figcaption>The emulated implant as a frequency response, measured with test sine waves. The low edge comes from the RNS filter; the high edge comes from the short anti-aliasing filter in the published resampling step, not from the device filter.</figcaption>
+          </figure>
+          <figure>
+            <img src="/projects/ieeg2rns/fig3_signature.png" alt="Scatter of seizures: the larger the share of the onset change below 4 Hz, the less of it remains visible in implant format.">
+            <figcaption>The more of a seizure's onset change lies below 4&nbsp;Hz, the less of it the implant sees. Onset classes are automated (frequency of the largest power increase), not clinician labels.</figcaption>
+          </figure>
+        </div>
+        <ul>
+          <li><strong>Below 4&nbsp;Hz is gone.</strong> Delta power keeps 2–4&nbsp;% of its level and theta 60&nbsp;%, the same in every seizure, because the conversion acts as a fixed filter. DC shifts and slow onset waves vanish.</li>
+          <li><strong>The onset change survives in proportion to how fast it is.</strong> Fast onsets keep 80&nbsp;% of their onset change (45 seizures), theta/alpha onsets 55&nbsp;% (18), slow or unclear onsets 25–32&nbsp;% (10).</li>
+          <li><strong>Gamma is attenuated by the resampling step.</strong> Power is halved at about 100&nbsp;Hz. On the 4,096&nbsp;Hz tutorial recording, aliasing from above 125&nbsp;Hz is 0.03&nbsp;% of the signal overall but 11&nbsp;% of the 80–125&nbsp;Hz band.</li>
+          <li><strong>Resolution depends on the gain rule.</strong> With the published rule (median gain ×0.30), one step is 2.7&nbsp;µV at the electrode and the median seizure loses no samples to clipping in its first 10&nbsp;s (one seizure lost 38&nbsp;%). If the gain is applied the other way round, so that the resting 99.9th percentile sits at full scale, 3.2&nbsp;% of those samples clip (median). I have asked the authors which they intended.</li>
+          <li><strong>A simple detector mostly does not notice.</strong> A line-length detector (2&nbsp;s windows, twice baseline, held 1&nbsp;s) fired within 1&nbsp;s of its native-data time in 69&nbsp;% of the 68 seizures detected in both versions. 13 seizures shifted by more than 3&nbsp;s, five of them from one patient whose seizures the detector found only long after the marked onset.</li>
+        </ul>
+
+        <h2 id="use">Use it</h2>
+<pre class="code"><code>python3 -m pip install -e ".[bids]"
+
+from ieeg2rns import RNSConfig, neuropacify
+res = neuropacify(seizure_uv, fs=512, cfg=RNSConfig(), resting=resting_uv)
+res.uv      # implant-format signal, µV, 250 Hz
+res.codes   # 10-bit codes 0…1023
+
+from ieeg2rns.bids import convert_run   # straight from a BIDS-iEEG run
+out = convert_run("…_task-ictal_run-01_ieeg.edf",
+                  resting_recording="…_task-interictal_run-01_ieeg.edf")</code></pre>
+        <p>The repository has the tests (including the comparison with the original), the Octave check and the scripts behind every figure on this page.</p>
+
+        <h2>Limitations</h2>
+        <ul>
+          <li><strong>An emulation of the signal path only.</strong> It does not include the implant's detectors, storage triggers or real lead geometry. The bipolar pairs here are hospital contacts in the onset zone, not RNS leads.</li>
+          <li><strong>No patient here has an implant.</strong> The gain follows the published resting-data rule. A real device may be calibrated differently, which is what Neuropacify's manual calibration factor is for.</li>
+          <li><strong>The 125&nbsp;Hz low-pass sits exactly at Nyquist.</strong> It is implemented as a pass-through, which is what a first-order filter becomes there. Two questions about the original are with the authors: this filter, and the direction of the gain.</li>
+          <li><strong>The HUP recordings are 500–512&nbsp;Hz.</strong> They carry almost no activity above 125&nbsp;Hz, so high-frequency oscillations cannot be studied with them; the tutorial recording at 4,096&nbsp;Hz is used for that.</li>
+          <li><strong>Onset classes are automated proxies.</strong> Only 2 seizures fell in the slow class. Hospital seizures during medication withdrawal also differ from seizures at home.</li>
+        </ul>
+
+        <div class="callout">The method and the original code belong to Barkelew, Stacey and colleagues; this project makes them usable from Python and checks them. The tutorial code is licensed CC BY-NC 4.0, so this port is free for non-commercial use with attribution.</div>
+
+        <h2>References and data</h2>
+        <ul class="refs small">
+          <li>Barkelew G, Kish K, Sanger ZT, Varshney R, Dykstra S, Brang D, Netoff TI, Stacey WC. Neuropacify: a method to transform and match a patient's intracranial EEG to their NeuroPace RNS system data. <em>J Neural Eng</em> 23(1), 2026: <a href="https://doi.org/10.1088/1741-2552/ae2e8c" target="_blank" rel="noopener">doi.org/10.1088/1741-2552/ae2e8c</a></li>
+          <li>Neuropacify Tutorial Files, Deep Blue Data (CC BY-NC 4.0): <a href="https://doi.org/10.7302/v1q8-nn49" target="_blank" rel="noopener">doi.org/10.7302/v1q8-nn49</a></li>
+          <li>Bernabei JM, Li A, Revell AY, et&nbsp;al. HUP iEEG Epilepsy Dataset, OpenNeuro ds004100 v1.1.3 (CC0): <a href="https://doi.org/10.18112/openneuro.ds004100.v1.1.3" target="_blank" rel="noopener">doi.org/10.18112/openneuro.ds004100.v1.1.3</a></li>
+          <li>Tools: <a href="https://mne.tools" target="_blank" rel="noopener">MNE-Python</a>, <a href="https://mne.tools/mne-bids" target="_blank" rel="noopener">MNE-BIDS</a>, <a href="https://octave.org" target="_blank" rel="noopener">GNU Octave</a>, SciPy</li>
+        </ul>
+      </article>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><span class="dir">Back to</span><br><span class="name">All projects</span></a>
+        <a class="next" href="/projects/sulcus-vocalis.html"><span class="dir">Next</span><br><span class="name">Optical Triangulation for Imaging Sulcus Vocalis</span></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
