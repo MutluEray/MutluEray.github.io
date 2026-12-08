@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor-spec explorer · CSF Alzheimer panel</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+  :root {
+    --paper:#F5F7F6; --surface:#FFFFFF; --ink:#15232D; --ink-2:#33434D; --muted:#56636B;
+    --rule:#D9DFDC; --accent:#0B6B66; --accent-deep:#08524E; --accent-wash:#EAF4F2; --signal:#B7791F;
+    --serif: Newsreader, Georgia, 'Times New Roman', serif;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink-2); font-family:var(--sans); font-size:15px; line-height:1.5; }
+  .app { max-width: 60rem; margin: 0 auto; padding: 1.25rem; }
+  h1 { font-family:var(--serif); font-weight:500; color:var(--ink); font-size:1.5rem; margin:0 0 .25rem; }
+  .sub { color:var(--muted); font-size:.875rem; margin:0 0 1.25rem; max-width:44rem; }
+  .grid { display:grid; gap:1.25rem; }
+  @media (min-width: 820px) { .grid { grid-template-columns: 20rem minmax(0,1fr); } }
+  .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:1rem 1.1rem; }
+  .ctl { margin-bottom:1rem; }
+  .ctl label { display:flex; justify-content:space-between; font-size:.8125rem; color:var(--muted); margin-bottom:.25rem; }
+  .ctl label b { color:var(--ink); font-weight:500; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color: var(--accent); }
+  select { width:100%; font:inherit; padding:.35rem .4rem; border:1px solid var(--rule); border-radius:6px; background:#fff; color:var(--ink); }
+  .help { font-size:.75rem; color:var(--muted); margin-top:.2rem; }
+  .readouts { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  .stat { border-left:2px solid var(--accent); padding:.4rem .75rem; }
+  .stat .v { font-family:var(--serif); font-size:1.9rem; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .stat .l { font-size:.78rem; color:var(--muted); }
+  .stat .ref { font-size:.75rem; color:var(--muted); margin-top:.15rem; }
+  .stat.warn { border-left-color: var(--signal); }
+  .pill { display:inline-block; font-size:.78rem; font-weight:500; padding:.15rem .6rem; border-radius:999px; margin-top:.75rem; }
+  .pill.ok { background:var(--accent-wash); color:var(--accent-deep); }
+  .pill.no { background:#FBF1E1; color:#7A4E0E; }
+  h2 { font-family:var(--serif); font-weight:500; font-size:1.05rem; color:var(--ink); margin:1.1rem 0 .5rem; }
+  svg text { font-family: var(--sans); }
+  .spec { width:100%; border-collapse:collapse; font-size:.85rem; }
+  .spec td { padding:.35rem 0; border-bottom:1px solid var(--rule); }
+  .spec td:last-child { text-align:right; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .prots { font-size:.8rem; color:var(--ink-2); }
+  .prots div { margin:.15rem 0; }
+  .prots span.c { color:var(--muted); display:inline-block; min-width:11rem; }
+  .foot { font-size:.75rem; color:var(--muted); margin-top:1rem; max-width:48rem; }
+  .cell { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>What must the sensor achieve?</h1>
+  <p class="sub">A tau-free CSF protein panel is chosen on two cohorts and tested on the third. Set the sensor's precision (CV), limit of detection (LoD) and site calibration bias, and see what survives at a cohort the panel has never seen.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="ctl">
+        <label>Panel</label>
+        <select id="panel"></select>
+        <div class="help">L1-selected panels re-chosen in every fold, or the published 3-enzyme panel.</div>
+      </div>
+      <div class="ctl">
+        <label>Sensor CV <b id="cvv"></b></label>
+        <input id="cv" type="range" min="0" step="1">
+      </div>
+      <div class="ctl">
+        <label>Limit of detection <b id="lodv"></b></label>
+        <input id="lod" type="range" min="0" step="1">
+        <div class="help">As a multiple of each protein's typical (median) CSF level. Readings below it are reported as LoD/√2.</div>
+      </div>
+      <div class="ctl">
+        <label>Site calibration bias <b id="biasv"></b></label>
+        <input id="bias" type="range" min="0" step="1">
+        <div class="help">A per-protein offset at the new site. It cannot change AUC, only results at a fixed cutoff.</div>
+      </div>
+      <h2>Spec sheet at these settings</h2>
+      <table class="spec" id="spec"></table>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="readouts">
+          <div class="stat" id="s-auc"><div class="v" id="auc"></div><div class="l">held-out AUC (mean of 3 cohorts)</div><div class="ref" id="aucref"></div></div>
+          <div class="stat warn" id="s-bacc"><div class="v" id="bacc"></div><div class="l">balanced accuracy, cutoff fixed at training sites</div><div class="ref" id="baccref"></div></div>
+        </div>
+        <span class="pill" id="verdict"></span>
+        <h2>Per held-out cohort</h2>
+        <svg id="bars" viewBox="0 0 560 150" width="100%" role="img" aria-label="AUC and balanced accuracy per held-out cohort"></svg>
+        <h2>AUC over every CV × LoD (click a cell)</h2>
+        <svg id="heat" viewBox="0 0 560 230" width="100%" role="img" aria-label="Heat map of held-out AUC over sensor CV and LoD"></svg>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h2 style="margin-top:0">Proteins in this panel, by held-out cohort</h2>
+        <div class="prots" id="prots"></div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Data: Bader et al. 2020 (Mol Syst Biol), 197 CSF samples from three cohorts; leave-one-cohort-out; tau (MAPT) excluded because the AD label is defined with ELISA tau. Sensor readings are simulated: log-normal noise in excess of each protein's mass-spec CV, an LoD floor and a per-protein calibration offset; median of 30 draws per setting. Each held-out cohort is centred on its own median, so balanced accuracy at a new site is, if anything, optimistic. Three small cohorts: per-cohort values carry ±0.07-wide uncertainty.</p>
+</div>
+
+<script src="demo_data.js"></script>
+<script>
+(function () {
+  const D = window.N4DATA;
+  if (!D) { document.querySelector('.app').insertAdjacentHTML('beforeend', '<p>demo_data.js not found — run python3 06_export_demo.py.</p>'); return; }
+  const $ = id => document.getElementById(id);
+  const COH = { Sweden: 'Sweden', MagdeburgKiel: 'Magdeburg/Kiel', Berlin: 'Berlin' };
+  const C = { teal: '#0B6B66', ink: '#15232D', muted: '#56636B', rule: '#D9DFDC', amber: '#B7791F' };
+
+  const keys = Object.keys(D.panels).sort((a, b) => (a === 'cmp') - (b === 'cmp') || (+a.slice(1)) - (+b.slice(1)));
+  keys.forEach(k => {
+    const o = document.createElement('option'); o.value = k;
+    o.textContent = k === 'cmp' ? 'ALDOA + LDHB + PKM (published)' : `${k.slice(1)} proteins (L1, tau-free)`;
+    $('panel').appendChild(o);
+  });
+  $('panel').value = D.panels.k7 ? 'k7' : keys[0];
+  $('cv').max = D.cvs.length - 1; $('cv').value = D.cvs.indexOf(0.2);
+  $('lod').max = D.lods.length - 1; $('lod').value = D.lods.indexOf(0.1);
+  $('bias').max = D.biases.length - 1; $('bias').value = 0;
+
+  const pct = x => Math.round(x * 100) + '%';
+  const lodTxt = x => x === 0 ? 'none' : x + '× median';
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const folds = p => D.cohorts.filter(h => D.panels[p].folds[h]);
+  const val = (p, m, b, c, l) => folds(p).map(h => D.panels[p].folds[h][m][b][c][l]);
+
+  function color(a) {               // AUC 0.5 -> wash, 1.0 -> teal; amber edge below 0.8
+    const t = Math.max(0, Math.min(1, (a - 0.5) / 0.45));
+    const mix = (x, y) => Math.round(x + (y - x) * t);
+    return `rgb(${mix(234, 11)},${mix(244, 107)},${mix(242, 102)})`;
+  }
+
+  function render() {
+    const p = $('panel').value, c = +$('cv').value, l = +$('lod').value, b = +$('bias').value;
+    $('cvv').textContent = pct(D.cvs[c]); $('lodv').textContent = lodTxt(D.lods[l]); $('biasv').textContent = pct(D.biases[b]);
+    const A = val(p, 'auc', b, c, l), B = val(p, 'bacc', b, c, l);
+    const fs = folds(p);
+    const msA = mean(fs.map(h => D.panels[p].folds[h].ms_auc)), msB = mean(fs.map(h => D.panels[p].folds[h].ms_bacc));
+    $('auc').textContent = mean(A).toFixed(2); $('bacc').textContent = mean(B).toFixed(2);
+    $('aucref').textContent = `mass spec: ${msA.toFixed(2)}`; $('baccref').textContent = `mass spec: ${msB.toFixed(2)}`;
+    const ok = mean(A) >= 0.8 && Math.min(...A) >= 0.7;
+    const v = $('verdict'); v.className = 'pill ' + (ok ? 'ok' : 'no');
+    v.textContent = ok ? 'Meets the pre-set rule (mean AUC ≥ 0.80, every cohort ≥ 0.70)' : 'Does not meet the pre-set rule (mean AUC ≥ 0.80, every cohort ≥ 0.70)';
+
+    // per-cohort bars
+    let s = '';
+    const x0 = 120, w = 400, sc = x => x0 + (x - 0.5) / 0.5 * w;
+    fs.forEach((h, i) => {
+      const y = 10 + i * 42;
+      s += `<text x="0" y="${y + 17}" font-size="12" fill="${C.ink}">${COH[h]}</text>`;
+      s += `<text x="0" y="${y + 31}" font-size="10" fill="${C.muted}">${D.n[h][0]} ctrl · ${D.n[h][1]} AD</text>`;
+      s += `<rect x="${x0}" y="${y + 4}" width="${Math.max(0, sc(A[i]) - x0)}" height="12" fill="${C.teal}" rx="2"/>`;
+      s += `<rect x="${x0}" y="${y + 19}" width="${Math.max(0, sc(B[i]) - x0)}" height="12" fill="${C.amber}" rx="2"/>`;
+      s += `<text x="${sc(A[i]) + 4}" y="${y + 14}" font-size="10" fill="${C.teal}">${A[i].toFixed(2)}</text>`;
+      s += `<text x="${sc(B[i]) + 4}" y="${y + 29}" font-size="10" fill="${C.amber}">${B[i].toFixed(2)}</text>`;
+    });
+    s += `<line x1="${sc(0.8)}" x2="${sc(0.8)}" y1="4" y2="135" stroke="${C.muted}" stroke-dasharray="3 3"/>`;
+    s += `<text x="${sc(0.8)}" y="146" font-size="10" fill="${C.muted}" text-anchor="middle">0.80</text>`;
+    s += `<text x="${x0}" y="146" font-size="10" fill="${C.muted}">0.50</text>`;
+    s += `<text x="${x0 + w}" y="146" font-size="10" fill="${C.muted}" text-anchor="end">1.00</text>`;
+    s += `<rect x="430" y="0" width="9" height="9" fill="${C.teal}"/><text x="443" y="8" font-size="10" fill="${C.muted}">AUC</text>`;
+    s += `<rect x="475" y="0" width="9" height="9" fill="${C.amber}"/><text x="488" y="8" font-size="10" fill="${C.muted}">bal. acc.</text>`;
+    $('bars').innerHTML = s;
+
+    // heat map (rows CV, cols LoD) at current bias
+    const nC = D.cvs.length, nL = D.lods.length, hx = 70, hy = 8, cw = (560 - hx - 10) / nL, ch = 22;
+    let hs = '';
+    for (let ci = 0; ci < nC; ci++) for (let li = 0; li < nL; li++) {
+      const a = mean(val(p, 'auc', b, ci, li));
+      const yy = hy + (nC - 1 - ci) * ch, xx = hx + li * cw;
+      const cur = ci === c && li === l;
+      hs += `<rect class="cell" data-c="${ci}" data-l="${li}" x="${xx}" y="${yy}" width="${cw - 2}" height="${ch - 2}" rx="2" fill="${color(a)}" stroke="${cur ? C.ink : (a < 0.8 ? C.amber : 'none')}" stroke-width="${cur ? 2 : 1}"><title>CV ${pct(D.cvs[ci])}, LoD ${lodTxt(D.lods[li])}: AUC ${a.toFixed(2)}</title></rect>`;
+      hs += `<text x="${xx + cw / 2 - 1}" y="${yy + 14}" font-size="9" text-anchor="middle" fill="${a > 0.78 ? '#fff' : C.ink}" pointer-events="none">${a.toFixed(2)}</text>`;
+    }
+    D.cvs.forEach((v, ci) => hs += `<text x="${hx - 6}" y="${hy + (nC - 1 - ci) * ch + 14}" font-size="10" text-anchor="end" fill="${C.muted}">CV ${pct(v)}</text>`);
+    D.lods.forEach((v, li) => hs += `<text x="${hx + li * cw + cw / 2 - 1}" y="${hy + nC * ch + 12}" font-size="9.5" text-anchor="middle" fill="${C.muted}">${v === 0 ? 'none' : v + '×'}</text>`);
+    hs += `<text x="${hx}" y="${hy + nC * ch + 27}" font-size="10" fill="${C.muted}">LoD (× median) — amber outline: mean AUC below 0.80</text>`;
+    $('heat').innerHTML = hs;
+    $('heat').querySelectorAll('.cell').forEach(r => r.addEventListener('click', () => {
+      $('cv').value = r.dataset.c; $('lod').value = r.dataset.l; render();
+    }));
+
+    // spec sheet
+    let maxCv = null; for (let ci = 0; ci < nC; ci++) if (mean(val(p, 'auc', b, ci, l)) >= 0.8) maxCv = D.cvs[ci];
+    let maxLod = null; for (let li = 0; li < nL; li++) if (mean(val(p, 'auc', b, c, li)) >= 0.8) maxLod = D.lods[li];
+    const biasCost = mean(val(p, 'bacc', 0, c, l)) - mean(val(p, 'bacc', D.biases.length - 1, c, l));
+    $('spec').innerHTML =
+      `<tr><td>Largest CV keeping AUC ≥ 0.80 (at this LoD)</td><td>${maxCv === null ? 'none' : pct(maxCv)}</td></tr>` +
+      `<tr><td>Largest LoD keeping AUC ≥ 0.80 (at this CV)</td><td>${maxLod === null ? 'none' : lodTxt(maxLod)}</td></tr>` +
+      `<tr><td>Balanced-accuracy cost of 30% calibration bias</td><td>${biasCost >= 0 ? '−' : '+'}${Math.abs(biasCost).toFixed(2)}</td></tr>` +
+      `<tr><td>Gap: AUC → balanced accuracy at a new site</td><td>${(mean(A) - mean(B)).toFixed(2)}</td></tr>`;
+
+    $('prots').innerHTML = fs.map(h => `<div><span class="c">${COH[h]} held out</span>${D.panels[p].folds[h].features.join(', ')}</div>`).join('');
+  }
+  ['panel', 'cv', 'lod', 'bias'].forEach(id => $(id).addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

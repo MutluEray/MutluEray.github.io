@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Must a Point-of-Care Sensor Achieve for a CSF Alzheimer Panel? | Eray Mutlu</title>
+  <meta name="description" content="A tau-free CSF protein panel tested across three cohorts with a simulated point-of-care sensor: sensor precision is rarely the bottleneck; moving a cutoff to a new site is.">
+  <meta property="og:title" content="What Must a Point-of-Care Sensor Achieve for a CSF Alzheimer Panel?">
+  <meta property="og:description" content="Sensor CV, detection limit and calibration bias propagated into a cross-cohort CSF Alzheimer panel.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/csf-sensor-spec.html">
+  <meta property="og:image" content="https://mutlueray.github.io/projects/csf-sensor-spec/thumb.png">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .n4-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin: 1.5rem 0 0.5rem; }
+    .n4-fig { margin: 1.75rem 0 2rem; }
+    .n4-fig img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; display: block; }
+    .n4-fig figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; max-width: var(--prose); }
+    .n4-demo { width: 100%; height: 1180px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); display: block; }
+    @media (max-width: 819px) { .n4-demo { height: 1900px; } }
+    .n4-limits li { margin-bottom: 0.4rem; }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <div class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#clinical">Clinical AI that can be checked</a></div>
+        <h1 class="page-title">What Must a Point-of-Care Sensor Achieve for a CSF Alzheimer Panel?</h1>
+        <p class="lead">A tau-free CSF protein panel survives a realistic sensor at a cohort it has never seen. The cutoff it was tuned on does not. Precision is rarely the bottleneck; calibration across sites is.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/csf-proteome-sensor-spec" target="_blank" rel="noopener">Code</a>
+          <a class="btn" href="#explorer">Try the explorer</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>Bader et al. 2020 CSF proteomics, 197 people, 3 cohorts</dd></div>
+          <div><dt>Methods</dt><dd>Leave-one-cohort-out panel selection, sensor error simulation</dd></div>
+          <div><dt>Type</dt><dd>Independent project</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body">
+        <div class="n4-stats stats">
+          <div class="stat"><div class="stat-value">0.82</div><div class="stat-label">held-out AUC of a 7-protein, tau-free panel measured by a sensor with 20% CV</div></div>
+          <div class="stat"><div class="stat-value">≤ 0.03</div><div class="stat-label">AUC lost going from mass spectrometry to a 20%-CV sensor</div></div>
+          <div class="stat"><div class="stat-value">0.71</div><div class="stat-label">balanced accuracy when the cutoff moves to a new site, even at mass-spec precision</div></div>
+          <div class="stat"><div class="stat-value">0.89 → 0.69</div><div class="stat-label">tau alone, once a lateral-flow-class detection limit applies (one cohort)</div></div>
+        </div>
+
+        <h3>Why this question</h3>
+        <p>Small cerebrospinal-fluid (CSF) protein panels for Alzheimer's disease already exist; a three-enzyme panel reached AUROC 0.83 and 0.87 in validation cohorts. They are found and reported with mass spectrometry. A bedside device would measure the same proteins with an immunoassay or a biosensor, which has its own precision, detection limit and calibration. No study I found works backwards from a discovery panel to the sensor specification it needs. That is the question here: for a panel of k proteins, how precise, how sensitive and how well calibrated must a sensor be for the panel to still work at a new site?</p>
+
+        <h3>How it was tested</h3>
+        <p>The data are the open CSF proteome of Bader et al. (2020): 1,484 proteins in 197 people from Sweden, Magdeburg/Kiel and Berlin. Every panel is chosen and fitted on two cohorts and scored on the third, so the held-out cohort never influences the choice. Tau is excluded from the main analysis because the AD label in this dataset is itself defined with ELISA tau; keeping it would partly re-measure the label.</p>
+        <p>The trained models are then fed sensor readings instead of mass-spec values. Each held-out value is re-measured by a simulated sensor:</p>
+        <ul>
+          <li>log-normal noise above each protein's own mass-spec CV, so noise is not counted twice;</li>
+          <li>a detection limit, below which readings are reported as LoD/√2;</li>
+          <li>a per-protein calibration offset at the new site;</li>
+          <li>cross-reactivity with the most correlated protein.</li>
+        </ul>
+        <p>Every decision rule was fixed before the analysis. The main one: a panel counts as sensor-viable if mean held-out AUC stays at or above 0.80 at 20% CV and no cohort falls below 0.70.</p>
+
+        <h3>Where the accuracy goes</h3>
+        <figure class="n4-fig">
+          <img src="/projects/csf-sensor-spec/p3_where_accuracy_goes.png" alt="Accuracy ladder: AUC at mass-spec precision and with a 20%-CV sensor stays near 0.8; balanced accuracy at a fixed cutoff drops to about 0.71 and falls further with calibration bias, for the 7-protein panel and the published three-enzyme panel.">
+          <figcaption>Means over the three held-out cohorts. The sensor barely moves AUC; the drop comes when a cutoff learned at two sites is applied at a third. A per-protein calibration offset cannot change AUC at all, only results at a fixed cutoff.</figcaption>
+        </figure>
+        <p>Tau-free panels of 7 to 10 proteins meet the pre-set rule, but only just. The 7-protein panel keeps a held-out AUC of 0.816 with a 20%-CV sensor (95% CI 0.748–0.876; mass spectrometry 0.831), and the result holds when the 16 young Kiel controls are removed. The published three-enzyme panel does not meet the rule with the sensor (0.790), and its mass-spec average hides a large spread: 0.94 in one cohort, 0.74–0.76 in the other two.</p>
+        <p>AUC only says the two groups can be ranked. A device has to decide at a cutoff. With the cutoff fixed at the two training sites, balanced accuracy at the new site is about 0.71–0.74 even at mass-spec precision. On top of that, a 20%-CV sensor costs about 0.02 at most, and a 30% per-protein calibration offset another 0.02–0.04.</p>
+        <figure class="n4-fig">
+          <img src="/projects/csf-sensor-spec/p2_cutoff_transfer.png" alt="Histograms of panel scores for controls and AD in each held-out cohort, with the cutoff learned on the other two cohorts.">
+          <figcaption>Panel scores in each held-out cohort, with the cutoff learned on the other two (amber). The groups separate, but the line does not sit in the same place at every site.</figcaption>
+        </figure>
+
+        <h3>More proteins help, up to a point</h3>
+        <p>Larger panels meet the rule while small ones do not, and that is expected. With several proteins, independent measurement errors partly average out in the panel score, and each protein adds a little disease signal of its own. The gain stops at about seven proteins: AUC plateaus near 0.83, the tolerated CV does not keep rising (25% at seven proteins, 20% at nine or ten), and the differences between 6, 7 and 10 proteins are smaller than the uncertainty of three small cohorts. Each extra protein is also one more assay to build, calibrate and keep free of cross-reactivity. So the honest summary is not "more is better" but "about seven proteins is where the panel stops gaining".</p>
+
+        <h3 id="explorer">Explore the sensor specification</h3>
+        <p>Choose a panel, then move the sensor's CV, detection limit and calibration bias. The numbers are precomputed from the same simulation (median of 30 noise draws per setting).</p>
+        <iframe class="n4-demo" src="/projects/csf-sensor-spec/sensor_spec_explorer.html" title="Sensor-spec explorer" loading="lazy"></iframe>
+        <p class="small"><a href="/projects/csf-sensor-spec/sensor_spec_explorer.html" target="_blank" rel="noopener">Open the explorer on its own page</a></p>
+
+        <h3>What the sensor needs to reach</h3>
+        <figure class="n4-fig">
+          <img src="/projects/csf-sensor-spec/fig3_required_spec.png" alt="Largest sensor CV and largest detection limit that keep mean held-out AUC at or above 0.80, by panel size.">
+          <figcaption>For each panel size, the largest CV (no detection limit) and the largest detection limit (at 5% CV) that keep mean held-out AUC at or above 0.80. Proteins that rise in Alzheimer's tolerate a detection limit around their typical level, because only the low, mostly control, readings are lost.</figcaption>
+        </figure>
+        <p>Tau is the exception. The reference lateral-flow-class detection limit (0.5 ng/mL, i.e. 500 pg/mL) sits above the 400 pg/mL tau criterion that defines Alzheimer's in this dataset, so a sensor of that class cannot resolve tau around the decision point. In one cohort, tau alone drops from AUC 0.89 to 0.69, and it does so equally at 10% and 20% CV: the detection limit, not the noise, is what fails.</p>
+        <figure class="n4-fig">
+          <img src="/projects/csf-sensor-spec/p1_tau_vs_sensor_lod.png" alt="CSF total tau per participant by cohort and diagnosis, on a log scale, with a lateral-flow-class detection limit and a lab multiplex detection limit drawn as lines.">
+          <figcaption>CSF total tau (ELISA, per participant) against two classes of detection limit.</figcaption>
+        </figure>
+
+        <h3>Which proteins</h3>
+        <p>The method's result is stable; the protein list is not. Each cohort split picks a somewhat different panel, and removing the Kiel controls changes it again. Glycolytic and 14-3-3 proteins (ALDOA, YWHAG, YWHAZ) and osteopontin (SPP1) recur. A product panel would need a larger study; this work sets the specification, not the panel.</p>
+        <figure class="n4-fig">
+          <img src="/projects/csf-sensor-spec/p4_panel_stability.png" alt="Dot matrix of proteins chosen in each of six panel fits, with and without the Kiel controls.">
+          <figcaption>Proteins chosen for the 7-protein panel in each held-out split, with all participants and with the Kiel controls removed.</figcaption>
+        </figure>
+
+        <h3>Limitations</h3>
+        <ul class="n4-limits">
+          <li>Three small cohorts (about 200 people); per-cohort AUCs carry roughly ±0.07 uncertainty, and the 0.80 rule is met only narrowly.</li>
+          <li>CSF, not blood, and diagnostic, not prognostic.</li>
+          <li>Mass-spec intensities are relative; only tau and DJ-1 have absolute concentration anchors, and other detection limits are expressed relative to each protein's median.</li>
+          <li>Sensor behaviour is simulated from published ranges, not measured; the cross-reactivity model is mild, and an abundant non-specific binder was not modelled.</li>
+          <li>Each held-out cohort is centred on its own median, which a deployed sensor cannot do, so the fixed-cutoff results are, if anything, optimistic.</li>
+          <li>The published three-enzyme panel was already validated on this dataset, so it is not an independent benchmark here.</li>
+        </ul>
+
+        <div class="refs">
+          <p>Data: Bader JM, et al. Proteome profiling in cerebrospinal fluid reveals novel biomarkers of Alzheimer's disease. <em>Mol Syst Biol</em> 16:e9356 (2020). <a href="https://doi.org/10.15252/msb.20199356" target="_blank" rel="noopener">doi:10.15252/msb.20199356</a></p>
+          <p>Comparator panel: van Zalm PW, et al. <em>Cell Rep Med</em> (2023), meta-analysis of CSF proteomics datasets. <a href="https://doi.org/10.1016/j.xcrm.2023.101005" target="_blank" rel="noopener">doi:10.1016/j.xcrm.2023.101005</a></p>
+          <p>Sensor reference values and their sources are listed in <code>sensor_specs.csv</code> in the repository.</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><span class="dir">All projects</span><br><span class="name">Back to the project list</span></a>
+        <a class="next" href="/projects/ist-interpretability-explainability.html"><span class="dir">Next</span><br><span class="name">Interpretability vs. Explainability in Stroke Outcome Prediction</span></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
