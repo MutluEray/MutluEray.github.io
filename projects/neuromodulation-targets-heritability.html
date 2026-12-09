@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Does Genetics Point Where We Stimulate? | Eray Mutlu</title>
+  <meta name="description" content="Five brain disorders treated with stimulation, tested against where their SNP heritability sits in a single-nucleus atlas of the human brain.">
+  <meta property="og:title" content="Does Genetics Point Where We Stimulate? | Eray Mutlu">
+  <meta property="og:description" content="Disease heritability in a human brain atlas mostly points away from established stimulation targets.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/neuromodulation-targets-heritability.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .pb h2 { font-family: var(--serif); font-weight: 500; color: var(--ink); font-size: 1.625rem; margin: 3rem 0 1rem; }
+    .pb figure { margin: 1.5rem 0 0.5rem; }
+    .pb figure img { width: 100%; background: #fff; border: 1px solid var(--rule); border-radius: 4px; }
+    .pb figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; max-width: var(--prose); }
+    .pb ol, .pb ul { max-width: var(--prose); padding-left: 1.25rem; }
+    .pb li { margin: 0.3rem 0; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 2rem 0 0.5rem; }
+    .tbl-wrap { overflow-x: auto; margin: 1rem 0; }
+    table.res { border-collapse: collapse; font-size: 0.875rem; min-width: 44rem; width: 100%; background: var(--surface); }
+    table.res th, table.res td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); }
+    table.res th { font-weight: 500; color: var(--ink); background: var(--paper); }
+    .tag { display: inline-block; font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+    .tag-no { background: #F6E3E1; color: #8A2A20; }
+    .tag-ni { background: #ECEFEE; color: var(--muted); }
+    .tag-frag { background: #FBF1E1; color: #7A4E0E; }
+    .callout { border-left: 2px solid var(--signal); padding: 0.5rem 1rem; margin: 1.5rem 0; max-width: var(--prose); background: #fff; }
+    /* explorer */
+    .ex { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1rem 1.25rem; margin-top: 1rem; }
+    .ex-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; font-size: 0.9375rem; }
+    .ex select { font: inherit; padding: 0.3rem 0.5rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); }
+    .ex-verdict { font-size: 0.875rem; color: var(--muted); }
+    .ex svg { display: block; width: 100%; height: auto; margin-top: 0.75rem; }
+    .ex .bar { fill: #B9C4C0; }
+    .ex .bar.sig { fill: var(--accent); }
+    .ex .bar.tgt { stroke: #C0392B; stroke-width: 1.6; }
+    .ex .bar:hover { opacity: 0.7; }
+    .ex .divlab { font-size: 9px; fill: var(--muted); }
+    .ex .axis { font-size: 9px; fill: var(--muted); }
+    .ex-grid { display: grid; gap: 1.25rem; margin-top: 1rem; font-size: 0.875rem; }
+    @media (min-width: 760px) { .ex-grid { grid-template-columns: 1fr 1fr; } }
+    .ex-grid h4 { font-family: var(--serif); font-weight: 500; font-size: 1.0625rem; color: var(--ink); margin: 0 0 0.4rem; }
+    .ex-grid table { border-collapse: collapse; width: 100%; }
+    .ex-grid td, .ex-grid th { padding: 0.25rem 0.4rem; border-bottom: 1px solid var(--rule); text-align: left; }
+    .ex-grid th { font-weight: 500; color: var(--ink); }
+    .ex-grid .t { color: #C0392B; font-weight: 500; }
+    .tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 0.8125rem; padding: 0.4rem 0.6rem; border-radius: 4px; display: none; z-index: 60; max-width: 18rem; line-height: 1.4; }
+    .legend { font-size: 0.8125rem; color: var(--muted); margin-top: 0.4rem; }
+    .legend span { display: inline-block; width: 0.8rem; height: 0.8rem; vertical-align: -0.1rem; margin: 0 0.3rem 0 0.9rem; border-radius: 2px; }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#models">Brain models and neural decoding</a></p>
+        <h1 class="page-title">Does Genetics Point Where We Stimulate?</h1>
+        <p class="lead">For five brain disorders treated with stimulation, disease heritability in a single-nucleus atlas of the human brain mostly points away from the established targets: genetics marks where the disorder starts, stimulation acts on the circuit that carries it.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/neuromodulation-targets-heritability" target="_blank" rel="noopener">Code</a>
+          <a class="btn" href="#explorer">Explore the results</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>Human brain atlas (Siletti et al. 2023) and public GWAS of 9 traits</dd></div>
+          <div><dt>Methods</dt><dd>MAGMA gene-set analysis, stratified LD-score regression</dd></div>
+          <div><dt>Type</dt><dd>Independent project</dd></div>
+          <div><dt>Credit</dt><dd>Eray Mutlu; data from the consortia listed below</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body pb">
+        <div class="stats-row">
+          <div class="stat"><div class="stat-value">107</div><div class="stat-label">brain dissections tested<br>(neurons only)</div></div>
+          <div class="stat"><div class="stat-value">5 / 9</div><div class="stat-label">disorders / stimulation<br>targets fixed in advance</div></div>
+          <div class="stat"><div class="stat-value">0</div><div class="stat-label">target sets supported by the<br>pre-specified test</div></div>
+          <div class="stat"><div class="stat-value">2</div><div class="stat-label">fragile partial matches<br>(tremor, focal epilepsy)</div></div>
+        </div>
+
+        <h2>Why ask</h2>
+        <p>Choosing where to stimulate is the first decision in any neuromodulation therapy. Today the choice comes from lesion studies, imaging and surgical experience. Genetics is an independent line of evidence: genome-wide association studies (GWAS) show which genes carry a disorder's risk, and a cell atlas shows where in the brain those genes are expressed. If a disorder's heritability concentrated in the nucleus we already stimulate, that would be genetic support for the target; if it concentrates elsewhere, it may point to new targets or to a gap between cause and circuit.</p>
+        <p>Atlas studies have linked psychiatric and neurological GWAS to brain cell types and regions before, but none has set the results against the list of clinical stimulation targets. That is the test here.</p>
+
+        <h2>The question and the rule, fixed before any data</h2>
+        <ul>
+          <li><b>Epilepsy</b> → anterior thalamus (ANT), centromedian thalamus (CM), hippocampus</li>
+          <li><b>Parkinson's disease</b> → subthalamic nucleus (STN), internal globus pallidus (GPi)</li>
+          <li><b>Essential tremor</b> → VIM, represented by the ventral-lateral thalamus dissection that contains it</li>
+          <li><b>Depression</b> → subgenual cingulate (area 25), ventral striatum (nucleus accumbens, for VC/VS), DLPFC (area 46)</li>
+          <li><b>OCD</b> → ventral striatum (nucleus accumbens), STN</li>
+        </ul>
+        <p>For each disorder, every dissection was ranked by how strongly its most specific genes carry the disorder's heritability. A target set counted as supported only if the trait showed real enrichment somewhere (at least one dissection at a 5% false-discovery rate), the targets sat in the top 20% of dissections on average, and a permutation test against randomly chosen dissections gave p &lt; 0.05. Negative results are reported as negative.</p>
+
+        <h2>Method</h2>
+        <ol>
+          <li><b>Atlas.</b> The 32.9 GB neuron matrix of the Siletti human brain atlas (about 2.5 million neurons, 3 donors) was streamed over the network and reduced to summed counts per dissection, never stored on disk.</li>
+          <li><b>Specificity.</b> For each dissection, the 10% of genes most specific to it, among genes it actually expresses.</li>
+          <li><b>Genetics.</b> MAGMA tested whether those gene sets carry more of a disorder's heritability than expected, using GWAS from the ILAE epilepsy consortium, IPDGC (Parkinson's), deCODE (essential tremor) and the Psychiatric Genomics Consortium (depression, OCD).</li>
+          <li><b>Confirmation.</b> Stratified LD-score regression on the top dissections and every target, with an all-genes control on the full baseline-LD model.</li>
+          <li><b>Controls.</b> Schizophrenia as a positive control (it should point to hippocampus, amygdala and cortex); height as a negative control.</li>
+        </ol>
+
+        <h2>Result</h2>
+        <figure>
+          <img src="/projects/neuromodulation-targets-heritability/figures/fig2_ranks.png" alt="Five panels, one per disorder, ranking 107 brain dissections by heritability enrichment. Stimulation targets are red diamonds; all except the tremor target fall outside the top 20 percent.">
+          <figcaption>Each panel ranks all 107 dissections by enrichment of the disorder's heritability (higher = stronger). Red diamonds are the stimulation targets (hippocampus shown as the median of its 15 dissections). Dashed line: top 20%. Only the tremor target falls inside it.</figcaption>
+        </figure>
+
+        <div class="tbl-wrap">
+          <table class="res">
+            <thead><tr><th>Disorder</th><th>Targets</th><th>Pre-specified test</th><th>Where genetics points instead</th></tr></thead>
+            <tbody>
+              <tr><td>Generalised epilepsy</td><td>CM</td><td><span class="tag tag-no">not supported</span> CM ranks about 76th of 107 while 25 dissections are enriched</td><td>Cortical neurons (deep- and upper-layer intratelencephalic); temporal cortex dissections</td></tr>
+              <tr><td>Focal epilepsy</td><td>ANT, hippocampus</td><td><span class="tag tag-ni">not informative</span> no dissection enriched</td><td><span class="tag tag-frag">fragile</span> Confirmation analysis ranks two hippocampal dissections first (p = 0.0014, survives correction over 23)</td></tr>
+              <tr><td>Epilepsy, all types</td><td>ANT, CM, hippocampus</td><td><span class="tag tag-ni">not informative</span></td><td>Weak cortical and hippocampal signal in the confirmation analysis</td></tr>
+              <tr><td>Parkinson's disease</td><td>STN, GPi</td><td><span class="tag tag-ni">not informative</span></td><td>Nothing in brain neurons, as in earlier studies</td></tr>
+              <tr><td>Essential tremor</td><td>VIM</td><td><span class="tag tag-ni">not informative</span> VIM's dissection in the top 9%</td><td><span class="tag tag-frag">fragile</span> Thalamus: VIM's dissection ranks first in the confirmation analysis (p = 0.006), but neighbouring thalamic nuclei are close behind</td></tr>
+              <tr><td>Depression</td><td>Area 25, NAc, area 46</td><td><span class="tag tag-ni">not informative</span>; not supported in the stricter sensitivity analysis</td><td>Centromedian thalamus and cortical amygdala (confirmation p = 1.3×10<sup>-5</sup> and 3×10<sup>-5</sup>)</td></tr>
+              <tr><td>OCD</td><td>NAc, STN</td><td><span class="tag tag-no">not supported</span></td><td>Lateral and mediodorsal thalamus (LP-VPL, p = 4×10<sup>-5</sup>; MD-Re, p = 3×10<sup>-4</sup>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Read together: where the genetic signal is strong enough to test, it does not sit in the nuclei we stimulate. That does not argue against those targets. Stimulation works through fibres and networks, and a target can be the best place to change a circuit without being where the disorder's genes act. What the map offers is the other half of the picture: where the genetic risk is expressed, which may suggest new targets or patient groups.</p>
+
+        <h2 id="explorer">Explore the results</h2>
+        <p>Pick a trait. Bars are dissections grouped by brain region, height is the strength of heritability enrichment; teal bars pass the 5% false-discovery rate, red outlines mark that disorder's targets. Hover a bar for details.</p>
+        <div class="ex" id="ex">
+          <div class="ex-controls">
+            <label>Trait <select id="ex-trait" aria-label="Trait"></select></label>
+            <span class="ex-verdict" id="ex-verdict"></span>
+          </div>
+          <svg id="ex-svg" role="img" aria-label="Heritability enrichment across 107 brain dissections"></svg>
+          <div class="legend"><span style="background:var(--accent)"></span>FDR &lt; 5%<span style="background:#B9C4C0"></span>not significant<span style="background:#fff;border:2px solid #C0392B"></span>stimulation target</div>
+          <div class="ex-grid">
+            <div><h4>Top dissections</h4><table id="ex-top"></table></div>
+            <div><h4>Confirmation (S-LDSC)</h4><table id="ex-sl"></table></div>
+          </div>
+        </div>
+        <div class="tip" id="ex-tip"></div>
+
+        <h2>How a control caught a flaw</h2>
+        <p>The first run, exactly as pre-specified, found nothing for any disorder, and the schizophrenia control barely passed (1 dissection enriched). A diagnostic showed why: 28% of the "most specific" genes were barely expressed in their own dissection. A gene with a few stray reads in one region and none elsewhere looks perfectly specific; olfactory and taste receptors topped the oligodendrocyte list. Restricting each gene set to genes the dissection actually expresses fixed the control (1 → 20 dissections, 3 → 16 cell classes, led by hippocampal CA1–3, deep cortical and amygdala neurons, the expected pattern). The correction was fixed before any new target result was seen, and both versions are reported; a stricter expression threshold was run as a sensitivity check.</p>
+        <div class="callout">A negative control was added afterwards: height, a trait with no reason to be enriched in thalamus. It was enriched in hypothalamic and brainstem dissections (growth biology), while the thalamic dissections that led for OCD, depression and tremor stayed flat (all p ≥ 0.38). The thalamic signals are therefore not a by-product of how thalamic gene sets are built.</div>
+
+        <figure>
+          <img src="/projects/neuromodulation-targets-heritability/figures/fig1_heatmap.png" alt="Heatmap of heritability enrichment for eight traits across 107 brain dissections grouped by region, with stimulation targets outlined in red.">
+          <figcaption>All traits × all dissections (neurons). Darker = stronger enrichment; dots = 5% false-discovery rate; red boxes = each disorder's targets.</figcaption>
+        </figure>
+        <figure>
+          <img src="/projects/neuromodulation-targets-heritability/figures/fig4_superclusters.png" alt="Heatmap of heritability enrichment for eight traits across 31 brain cell classes.">
+          <figcaption>The same question by cell class instead of dissection. Schizophrenia lights up neuronal classes broadly; generalised epilepsy points to cortical intratelencephalic neurons.</figcaption>
+        </figure>
+
+        <h2>Limitations</h2>
+        <ul>
+          <li>Stimulation acts on fibres and networks, so heritability at a nucleus is not evidence for or against a therapy's efficacy.</li>
+          <li>Dissection-level expression mixes cell composition with gene expression; restricting to neurons reduces this but does not remove it.</li>
+          <li>Three targets are proxies: VIM (ventral-lateral thalamus dissection), VC/VS (nucleus accumbens; the ventral capsule is white matter) and DLPFC (area 46 only). The atlas comes from three donors.</li>
+          <li>All GWAS are of European ancestry. The tremor meta-analysis includes an earlier study whose 23andMe content is not stated; the other disorder GWAS exclude 23andMe.</li>
+          <li>The confirmation analysis tested dissections chosen by the first analysis on the same data, so it is not independent for those; targets were included regardless of rank.</li>
+          <li>The OCD-thalamus result differs from the largest OCD GWAS, which points to cortical, hippocampal and striatal neurons; it is a hypothesis, not a finding. Parkinson's disease and focal epilepsy have limited heritability in current GWAS.</li>
+          <li>The gene-set method was corrected once after seeing the first results (above); both versions are in the repository.</li>
+        </ul>
+
+        <h2>Data and credits</h2>
+        <div class="refs">
+          <p>Atlas: Siletti K. et al. (2023) Transcriptomic diversity of cell types across the adult human brain. <i>Science</i>. <a href="https://doi.org/10.1126/science.add7046">doi:10.1126/science.add7046</a>, via the Allen Brain Cell Atlas.</p>
+          <p>GWAS: ILAE Consortium on Complex Epilepsies (2023) <i>Nat Genet</i> <a href="https://doi.org/10.1038/s41588-023-01485-w">doi:10.1038/s41588-023-01485-w</a>; Nalls M.A. et al. (2019) <i>Lancet Neurol</i> <a href="https://doi.org/10.1016/S1474-4422(19)30320-5">doi:10.1016/S1474-4422(19)30320-5</a>; Skuladottir A.T. et al. (2024) <i>Commun Biol</i> <a href="https://doi.org/10.1038/s42003-024-06207-4">doi:10.1038/s42003-024-06207-4</a>; PGC MDD Working Group (2025) <i>Cell</i> <a href="https://doi.org/10.1016/j.cell.2024.12.002">doi:10.1016/j.cell.2024.12.002</a>; Strom N.I. et al. (2025) <i>Nat Genet</i> <a href="https://doi.org/10.1038/s41588-025-02189-z">doi:10.1038/s41588-025-02189-z</a>; Trubetskoy V. et al. (2022) <i>Nature</i> <a href="https://doi.org/10.1038/s41586-022-04434-5">doi:10.1038/s41586-022-04434-5</a>; Yengo L. et al. (2022) <i>Nature</i> <a href="https://doi.org/10.1038/s41586-022-05275-y">doi:10.1038/s41586-022-05275-y</a>.</p>
+          <p>Methods: de Leeuw C.A. et al. (2015) MAGMA, <i>PLoS Comput Biol</i> <a href="https://doi.org/10.1371/journal.pcbi.1004219">doi:10.1371/journal.pcbi.1004219</a>; Finucane H.K. et al. (2018) <i>Nat Genet</i> <a href="https://doi.org/10.1038/s41588-018-0081-4">doi:10.1038/s41588-018-0081-4</a>.</p>
+          <p>Closest prior work: Yao S. et al. (2025) <i>Nat Commun</i> <a href="https://doi.org/10.1038/s41467-024-55611-1">doi:10.1038/s41467-024-55611-1</a> (psychiatric and neurological GWAS across the same atlas, without the target comparison).</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><span class="dir">Back to</span><br><span class="name">All projects</span></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+  <script>
+  (function () {
+    const DATA = "/projects/neuromodulation-targets-heritability/data/explorer.json";
+    const $ = id => document.getElementById(id);
+    const NS = "http://www.w3.org/2000/svg";
+    const fmt = p => p == null ? "–" : (p < 1e-3 ? p.toExponential(1) : p.toPrecision(2));
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+    fetch(DATA).then(r => r.json()).then(init).catch(() => { $("ex").innerHTML = "<p class='small'>The explorer data could not be loaded.</p>"; });
+
+    function init(d) {
+      const sel = $("ex-trait");
+      d.traits.forEach((t, i) => { const o = document.createElement("option"); o.value = i; o.textContent = t.label; sel.appendChild(o); });
+      const et = d.traits.findIndex(t => t.key === "et");
+      sel.value = et >= 0 ? et : 0;
+      sel.addEventListener("change", () => draw(d, d.traits[+sel.value]));
+      draw(d, d.traits[+sel.value]);
+    }
+
+    function draw(d, t) {
+      const svg = $("ex-svg"); svg.innerHTML = "";
+      const n = d.dissections.length, bw = 7, gap = 1, W = n * (bw + gap) + 40, H = 210, top = 10, base = 150;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const byId = Object.fromEntries(t.values.map(v => [v.id, v]));
+      const ymax = Math.max(2, ...t.values.map(v => Math.min(8, -Math.log10(v.p || 1))));
+      const sc = y => (base - top) * y / ymax;
+      // axis
+      [0, Math.round(ymax / 2), Math.floor(ymax)].forEach(v => {
+        const yy = base - sc(v);
+        const ln = document.createElementNS(NS, "line");
+        Object.entries({x1: 34, x2: W, y1: yy, y2: yy, stroke: "#E5EAE7"}).forEach(([k, val]) => ln.setAttribute(k, val));
+        svg.appendChild(ln);
+        const tx = document.createElementNS(NS, "text"); tx.setAttribute("x", 30); tx.setAttribute("y", yy + 3);
+        tx.setAttribute("text-anchor", "end"); tx.setAttribute("class", "axis"); tx.textContent = v; svg.appendChild(tx);
+      });
+      const yl = document.createElementNS(NS, "text"); yl.setAttribute("class", "axis");
+      yl.setAttribute("transform", `translate(9,${base / 2 + 20}) rotate(-90)`); yl.textContent = "−log10 P"; svg.appendChild(yl);
+      let prev = null, start = 0;
+      d.dissections.forEach((ds, i) => {
+        const x = 40 + i * (bw + gap), v = byId[ds.id];
+        if (ds.division !== prev) {
+          if (prev !== null) label(prev, start, i);
+          prev = ds.division; start = i;
+          const sep = document.createElementNS(NS, "line");
+          Object.entries({x1: x - 1, x2: x - 1, y1: top, y2: base + 4, stroke: "#D9DFDC"}).forEach(([k, val]) => sep.setAttribute(k, val));
+          svg.appendChild(sep);
+        }
+        if (!v) return;
+        const y = Math.min(8, -Math.log10(v.p || 1)), h = Math.max(1, sc(y));
+        const r = document.createElementNS(NS, "rect");
+        r.setAttribute("x", x); r.setAttribute("y", base - h); r.setAttribute("width", bw); r.setAttribute("height", h);
+        r.setAttribute("class", "bar" + (v.q < 0.05 ? " sig" : "") + (v.target ? " tgt" : ""));
+        r.addEventListener("mousemove", e => tip(e, `<b>${esc(ds.name)}</b> · ${esc(ds.division)}<br>P = ${fmt(v.p)}, FDR q = ${fmt(v.q)}<br>rank ${v.rank} of ${t.values.length}` + (v.target ? `<br>target: ${esc(v.target)}` : "") + `<br>${ds.n_neurons.toLocaleString()} neurons`));
+        r.addEventListener("mouseleave", () => $("ex-tip").style.display = "none");
+        svg.appendChild(r);
+      });
+      label(prev, start, n);
+      function label(div, a, b) {
+        const tx = document.createElementNS(NS, "text"), cx = 40 + ((a + b) / 2) * (bw + gap);
+        tx.setAttribute("x", cx); tx.setAttribute("y", base + 14 + ((a / 7 | 0) % 2) * 0);
+        tx.setAttribute("class", "divlab"); tx.setAttribute("text-anchor", "end");
+        tx.setAttribute("transform", `rotate(-40 ${cx} ${base + 14})`);
+        tx.textContent = div.length > 18 ? div.slice(0, 17) + "…" : div; svg.appendChild(tx);
+      }
+      $("ex-verdict").textContent = t.verdict ? `Pre-specified verdict: ${t.verdict.toLowerCase()}` : (t.key === "scz" ? "Positive control" : t.key === "height" ? "Negative control" : "");
+      const topRows = [...t.values].sort((a, b) => a.p - b.p).slice(0, 6);
+      const name = id => (d.dissections.find(x => x.id === id) || {}).name || id;
+      $("ex-top").innerHTML = "<tr><th>Dissection</th><th>P</th><th>q</th></tr>" + topRows.map(v =>
+        `<tr><td class="${v.target ? "t" : ""}">${esc(name(v.id))}${v.target ? " (target)" : ""}</td><td>${fmt(v.p)}</td><td>${fmt(v.q)}</td></tr>`).join("");
+      $("ex-sl").innerHTML = t.sldsc.length ? "<tr><th>Dissection</th><th>τ*</th><th>P</th></tr>" + t.sldsc.slice(0, 6).map(s =>
+        `<tr><td class="${s.target ? "t" : ""}">${esc(s.name)}${s.target ? " (target)" : ""}</td><td>${s.tau == null ? "–" : s.tau.toFixed(2)}</td><td>${fmt(s.p)}</td></tr>`).join("")
+        : "<tr><td>Not run for this trait.</td></tr>";
+    }
+    function tip(e, html) { const el = $("ex-tip"); el.innerHTML = html; el.style.display = "block"; el.style.left = (e.clientX + 14) + "px"; el.style.top = (e.clientY + 14) + "px"; }
+  })();
+  </script>
+</body>
+</html>
