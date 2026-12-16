@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Would an Amputee See? A Meta XR Test Bench for Myoelectric Decision Streams | Eray Mutlu</title>
+  <meta name="description" content="An open bench that replays Ninapro EMG from 11 transradial amputees and 40 intact subjects through a standard decoder into a Meta XR scene, and scores the decision stream a prosthesis wearer would see.">
+  <meta property="og:title" content="What Would an Amputee See? A Meta XR Test Bench for Myoelectric Decision Streams">
+  <meta property="og:description" content="Replayed amputee EMG, a standard decoder, a virtual prosthetic hand in Meta XR, and stream metrics that offline accuracy hides.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/quest-virtual-prosthesis.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .clips { display: grid; gap: 1rem; margin: 1.5rem 0 0.5rem; }
+    @media (min-width: 860px) { .clips { grid-template-columns: repeat(3, 1fr); } }
+    .clips figure { margin: 0; }
+    .clips video { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #000; display: block; }
+    .clips figcaption, .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; }
+    .project-body figure { margin: 1.75rem 0; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; margin: 1rem 0 0.5rem; }
+    .tbl th, .tbl td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: right; }
+    .tbl th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+    .tbl td:first-child, .tbl th:first-child { text-align: left; }
+    .tbl tr.flag td { background: #FBF1E1; }
+    .tbl-wrap { overflow-x: auto; }
+    .stat-grid { display: grid; gap: 0 1rem; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#wearable">Wearable and assistive neurotechnology</a></p>
+        <h1 class="page-title">What Would an Amputee See? A Meta XR Test Bench for Myoelectric Decision Streams</h1>
+        <p class="lead">An open bench that replays recorded forearm EMG from 11 transradial amputees and 40 intact people through a standard decoder into a Meta XR scene, and scores the stream of decisions a prosthesis wearer would see. With the same decoder, the amputee stream misfires at rest about three times as often, and offline accuracy hides it.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/quest-virtual-prosthesis-emg-replay" target="_blank" rel="noopener">Code on GitHub</a>
+          <a class="btn" href="#results">Results</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>Ninapro DB3 (11 amputees), DB2 (40 intact)</dd></div>
+          <div><dt>Methods</dt><dd>Unity 6, Meta XR Core SDK, OpenXR, UDP streaming, LibEMG, LDA / MLP</dd></div>
+          <div><dt>Type</dt><dd>Independent project, engineering showcase</dd></div>
+          <div><dt>Tested in</dt><dd>Meta XR Simulator (no headset)</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body">
+        <div class="clips">
+          <figure>
+            <video controls muted playsinline preload="metadata" src="/projects/quest-virtual-prosthesis/s2_none.mp4"></video>
+            <figcaption>Amputee 2, no post-processing: the prosthetic hand (dark) mostly follows the cued movement (blue).</figcaption>
+          </figure>
+          <figure>
+            <video controls muted playsinline preload="metadata" src="/projects/quest-virtual-prosthesis/s7_none.mp4"></video>
+            <figcaption>Amputee 7, no post-processing: the decision switches about seven times a second.</figcaption>
+          </figure>
+          <figure>
+            <video controls muted playsinline preload="metadata" src="/projects/quest-virtual-prosthesis/s7_mv5_rej06.mp4"></video>
+            <figcaption>Amputee 7, majority vote 5 + rejection 0.6: calm, because the hand mostly holds still.</figcaption>
+          </figure>
+        </div>
+        <p class="small">Screen recordings of the scene in Meta XR Simulator. The timeline strip under the cue: green = correct, red = wrong movement, grey = rejected.</p>
+
+        <h3>Why</h3>
+        <p>Myoelectric pattern recognition is usually reported as one number: offline classification accuracy. A prosthesis wearer never sees that number. They see a stream of decisions twenty times a second: a hand that opens by itself while the arm rests, chatters during a hold, or reacts late. Decision-stream metrics for this exist, and so do VR environments for training and testing prosthesis control. What I wanted was one small, open bench that puts them together on Meta&rsquo;s XR stack and runs them on amputee recordings, not only on intact volunteers.</p>
+
+        <h3>What the bench does</h3>
+        <ul>
+          <li><strong>Data.</strong> Ninapro DB3 (11 transradial amputees) and DB2 (40 intact people) share the same protocol and the same 12-channel 2&nbsp;kHz sensors. Seven classes: rest, fist (power grip), finger abduction (hand open), writing tripod grasp, wrist flexion, extension and pronation. Each movement is held for about 5&nbsp;s and repeated 6 times.</li>
+          <li><strong>Decoder.</strong> 200&nbsp;ms windows every 50&nbsp;ms; Hudgins time-domain features (LibEMG); LDA as the clinical baseline and a small neural network (MLP, early stopping) as the stronger model. Trained on repetitions 1, 3, 4, 6 and tested on 2 and 5, per subject.</li>
+          <li><strong>Post-processing.</strong> 16 settings: majority vote over 3, 5 or 9 decisions, confidence rejection at 0.6, 0.8 or 0.9, and every combination. A rejected decision means &ldquo;no new command&rdquo;: the hand holds its pose.</li>
+          <li><strong>Stream metrics.</strong> Accuracy, active error rate and instability (LibEMG); false activations per minute of rest; onset latency; added delay from post-processing; rejected windows. Fixed before any run, with one change noted below.</li>
+          <li><strong>Real-time replay.</strong> A Python server plays the test repetitions at real time and sends each decision as JSON over UDP. Unity receives it and drives a prosthetic hand on a residual-limb avatar, next to a second hand showing the cued movement. Everything in the scene is built from Unity primitives; the poses are authored, not measured.</li>
+        </ul>
+
+        <h3 id="results">Results</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-value">36 vs 12.5</div><div class="stat-label">false activations per minute of rest, amputee vs intact (LDA, medians)</div></div>
+          <div class="stat"><div class="stat-value">0.60 vs 0.81</div><div class="stat-label">classification accuracy, amputee vs intact (LDA, medians)</div></div>
+          <div class="stat"><div class="stat-value">102 vs 36</div><div class="stat-label">amputee false activations per minute, MLP vs LDA, at the same median accuracy (0.60)</div></div>
+          <div class="stat"><div class="stat-value">100%</div><div class="stat-label">of streamed decisions identical to the offline ones</div></div>
+        </div>
+
+        <figure>
+          <img src="/projects/quest-virtual-prosthesis/fig_db_compare.png" alt="Box plots of accuracy, active error rate, instability, false activations per minute and onset latency for intact (DB2) and amputee (DB3) subjects, for LDA and MLP decoders." loading="lazy">
+          <figcaption>No post-processing, test repetitions 2 and 5, one dot per subject. Amputee streams are less steady and far more varied than intact ones.</figcaption>
+        </figure>
+
+        <p><strong>Amputee streams misfire at rest.</strong> With the same LDA decoder, the median amputee stream produces about three times as many false activations during rest as the intact one (36 vs 12.5 per minute), and its instability is almost twice as high (0.094 vs 0.052).</p>
+        <p><strong>Equal accuracy, very different streams.</strong> The neural network matches LDA&rsquo;s median accuracy in both groups but fires about three times as often at rest (amputees: 102 vs 36 per minute; intact: 35 vs 12.5). Judged by accuracy alone, the two decoders look the same.</p>
+
+        <figure>
+          <img src="/projects/quest-virtual-prosthesis/fig_tradeoff.png" alt="Trade-off curves: false activations per minute, missed sustained onsets and rejected windows against added onset delay, for each post-processing setting, intact and amputee, LDA and MLP." loading="lazy">
+          <figcaption>Each point is one post-processing setting (median across subjects). Left: false activations fall as delay is added. Right: the price includes rejected windows, up to about 60% for amputees at rejection 0.9. Middle: with 5-second holds, almost no movement is missed outright.</figcaption>
+        </figure>
+        <p><strong>Post-processing buys steadiness with delay and stillness.</strong> Majority vote and rejection bring amputee false activations down to a few per minute, at a few hundred milliseconds of added onset delay. At strict rejection, the amputee hand is simply still most of the time: for amputee 7 with majority vote 5 and rejection 0.6, 94% of decisions are rejected. A low false-activation rate on its own is not a good stream.</p>
+
+        <h3>Amputees differ more from each other than from intact people</h3>
+        <p>Five amputees decode about as well as the intact group; six do not. Four of the five who do well have used a myoelectric prosthesis for 4&ndash;14 years, and four of the five lowest never have. The subject with no remaining forearm is the worst on every measure. With 11 people this is a description, not a finding: the two groups differ in many ways.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Amputee</th><th>Forearm left (%)</th><th>Years since amputation</th><th>DASH</th><th>Myoelectric use (years)</th><th>Channels used</th><th>Accuracy</th><th>False act./min</th><th>False act./min, MV5 + rej 0.6</th><th>Rejected, MV5 + rej 0.6</th></tr></thead>
+            <tbody>
+              <tr><td>8</td><td>50</td><td>5</td><td>33.3</td><td>4</td><td>12</td><td>0.85</td><td>12.1</td><td>2.7</td><td>3%</td></tr>
+              <tr><td>2</td><td>70</td><td>6</td><td>15.2</td><td>0</td><td>12</td><td>0.84</td><td>1.3</td><td>0.0</td><td>4%</td></tr>
+              <tr><td>11</td><td>90</td><td>5</td><td>12.5</td><td>5</td><td>12</td><td>0.84</td><td>16.8</td><td>3.9</td><td>2%</td></tr>
+              <tr><td>9</td><td>90</td><td>14</td><td>3.3</td><td>14</td><td>12</td><td>0.83</td><td>0.0</td><td>0.0</td><td>3%</td></tr>
+              <tr><td>3</td><td>30</td><td>5</td><td>22.5</td><td>8</td><td>12</td><td>0.80</td><td>12.5</td><td>3.8</td><td>3%</td></tr>
+              <tr><td>1</td><td>50</td><td>13</td><td>1.7</td><td>13</td><td>12</td><td>0.60</td><td>36.1</td><td>9.0</td><td>13%</td></tr>
+              <tr><td>4</td><td>40</td><td>1</td><td>86.7</td><td>0</td><td>12</td><td>0.59</td><td>87.9</td><td>35.2</td><td>29%</td></tr>
+              <tr><td>6</td><td>40</td><td>13</td><td>37.5</td><td>0</td><td>10</td><td>0.56</td><td>67.8</td><td>59.4</td><td>29%</td></tr>
+              <tr><td>5</td><td>90</td><td>1</td><td>11.7</td><td>0</td><td>12</td><td>0.53</td><td>125.3</td><td>44.4</td><td>35%</td></tr>
+              <tr><td>10</td><td>50</td><td>2</td><td>11.7</td><td>0</td><td>12</td><td>0.47</td><td>128.2</td><td>46.3</td><td>58%</td></tr>
+              <tr class="flag"><td>7</td><td>0</td><td>7</td><td>31.7</td><td>6</td><td>10</td><td>0.30</td><td>166.2</td><td>9.2</td><td>94%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">LDA, test repetitions 2 and 5, sorted by accuracy. Clinical fields from the Ninapro DB3 page; DASH is a disability score (higher is worse). Amputee 7&rsquo;s low post-processed rate comes from rejecting almost everything.</p>
+
+        <h3>Real time</h3>
+        <p>Every one of the 2,103 decisions streamed for amputee 2 arrived in Unity, none dropped, at a median of 0.20&nbsp;ms after sending (95th percentile 0.31&nbsp;ms, worst 35&nbsp;ms), with Python sending every 50&nbsp;ms and no drift over 105&nbsp;s. That is transport on one Mac, not motion-to-photon latency on a headset.</p>
+
+        <h3>What this is not</h3>
+        <ul>
+          <li><strong>Open-loop replay.</strong> Nobody sees the virtual hand and corrects for it, and offline and online myoelectric performance are known to agree poorly. These are proxies for what a wearer would experience, not a measurement of it.</li>
+          <li><strong>Tested in Meta XR Simulator, not on a Quest.</strong> Built with the Meta XR Core SDK and OpenXR; on-device latency was not measured.</li>
+          <li><strong>Authored poses.</strong> One hand-made pose per class, scaled by a proportional level; not measured kinematics. &ldquo;Hand open&rdquo; is finger abduction and &ldquo;power grip&rdquo; a fist without an object, as in the Ninapro protocol.</li>
+          <li><strong>Small, specific sample.</strong> 11 amputees, two with only 10 usable channels, and one who stopped the protocol early. The protocol only goes rest &rarr; movement &rarr; rest, so there are no transitions between movements.</li>
+          <li><strong>Onset latency is not compared between groups.</strong> A decoder that switches often reaches the cued class early by chance, and amputee streams came out &ldquo;faster&rdquo; for that reason. Only the delay each setting adds, within a group, is used. The 3-windows-in-a-row onset rule was added after seeing that single-window onsets never missed (post hoc). The tripod class was changed from tripod grasp to writing tripod grasp before any decoder ran, because amputee 1 stopped before tripod grasp.</li>
+          <li><strong>Not new science.</strong> VR prosthesis environments and decision-stream metrics already exist (below). What is here is a small open bench that combines them on Meta&rsquo;s stack with amputee data.</li>
+        </ul>
+
+        <h3>Checks</h3>
+        <ul>
+          <li>The data loader matches LibEMG&rsquo;s own Ninapro conversion on all 102 of 102 segments, for both databases.</li>
+          <li>The replay server re-checks every streamed decision against the offline pipeline: 100% identical.</li>
+          <li>Channels were dropped only by a rule fixed beforehand (dead, or flat with no change between rest and movement).</li>
+        </ul>
+
+        <div class="refs">
+          <p><strong>Data.</strong> Atzori et al. (2014) Electromyography data for non-invasive naturally-controlled robotic hand prostheses. <em>Scientific Data</em> 1:140053. <a href="https://doi.org/10.1038/sdata.2014.53" target="_blank" rel="noopener">doi:10.1038/sdata.2014.53</a> &middot; <a href="https://ninapro.hevs.ch/" target="_blank" rel="noopener">Ninapro</a></p>
+          <p><strong>Tools.</strong> Eddy et al. (2023) LibEMG: an open source library to facilitate the exploration of myoelectric control. <em>IEEE Access</em>. <a href="https://doi.org/10.1109/ACCESS.2023.3304544" target="_blank" rel="noopener">doi:10.1109/ACCESS.2023.3304544</a></p>
+          <p><strong>Related environments.</strong> Woodward &amp; Hargrove (2019) <em>JNER</em> <a href="https://doi.org/10.1186/s12984-019-0480-5" target="_blank" rel="noopener">doi:10.1186/s12984-019-0480-5</a>; Castañeda et al. (2024) <em>JNER</em> <a href="https://doi.org/10.1186/s12984-024-01352-7" target="_blank" rel="noopener">doi:10.1186/s12984-024-01352-7</a>; Guptasarma &amp; Kennedy (2025) ProACT, <em>IEEE TNSRE</em> <a href="https://doi.org/10.1109/TNSRE.2024.3521923" target="_blank" rel="noopener">doi:10.1109/TNSRE.2024.3521923</a>; Xie &amp; Hu (2021) <em>IEEE EMBC</em> <a href="https://doi.org/10.1109/embc46164.2021.9630555" target="_blank" rel="noopener">doi:10.1109/embc46164.2021.9630555</a>.</p>
+          <p><strong>Stream metrics.</strong> Raghu, MacIsaac &amp; Scheme (2022) <em>Biomed. Signal Process. Control</em> <a href="https://doi.org/10.1016/j.bspc.2021.103134" target="_blank" rel="noopener">doi:10.1016/j.bspc.2021.103134</a>; (2023) <em>IEEE JBHI</em> <a href="https://doi.org/10.1109/JBHI.2023.3316599" target="_blank" rel="noopener">doi:10.1109/JBHI.2023.3316599</a>.</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><div class="dir">Back</div><div class="name">All projects</div></a>
+        <a class="next" href="/projects/wearable-electrode-placement.html"><div class="dir">Next</div><div class="name">Can Physics Tell You Where to Put a Wearable EEG Electrode?</div></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
