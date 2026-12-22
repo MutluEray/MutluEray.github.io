@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Fast Do Drivers Take a Curve? An OpenDRIVE Driver Model Checked Against 153 Real Freeway Curves | Eray Mutlu</title>
+  <meta name="description" content="Parametric OpenDRIVE curves driven by a two-point steering model with curve-speed choice, replayed in esmini, with the speed model calibrated on 108 Dutch freeway curves and tested once on 45 held-out curves.">
+  <meta property="og:title" content="How Fast Do Drivers Take a Curve? An OpenDRIVE Driver Model Checked Against 153 Real Freeway Curves">
+  <meta property="og:description" content="OpenDRIVE road geometry, a two-point steering driver model, and real drivers' speeds on curves, with an interactive demo.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/curve-driver-model.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .project-body h2 { font-family: var(--serif); font-weight: 500; font-size: 1.625rem; color: var(--ink); margin: 3rem 0 1rem; }
+    .project-body figure { margin: 2rem 0; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; display: block; }
+    .project-body video { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #000; display: block; }
+    .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; max-width: var(--prose); }
+    .project-body li { margin-bottom: 0.4rem; }
+    .stats-grid { display: grid; grid-template-columns: 1fr; margin: 2rem 0 1rem; }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 960px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .demo-frame { width: 100%; height: 960px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); display: block; }
+    @media (max-width: 860px) { .demo-frame { height: 1900px; } }
+    .refs li { margin-bottom: 0.35rem; }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#driving">Driving and road safety</a></p>
+        <h1 class="page-title">How Fast Do Drivers Take a Curve? An OpenDRIVE Driver Model Checked Against 153 Real Freeway Curves</h1>
+        <p class="lead">Curves of any radius, transition length and lane width are generated in the ASAM OpenDRIVE standard and driven by simulated drivers with a classic two-point steering model. The drivers&rsquo; speed choice, calibrated on 108 Dutch freeway curves, predicted speeds on 45 held-out curves as well as the standard road-engineering regression (error 8.1 vs 8.2&nbsp;km/h), and the model shows why transition curves matter on tight bends.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/opendrive-curve-driver-model" target="_blank" rel="noopener">Code on GitHub</a>
+          <a class="btn" href="#demo">Try the curves</a>
+          <a class="btn" href="#results">Results</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>153 Dutch freeway curves, 1.48&nbsp;million floating-car speed profiles (4TU.ResearchData)</dd></div>
+          <div><dt>Methods</dt><dd>ASAM OpenDRIVE / OpenSCENARIO (scenariogeneration, esmini), two-point visual steering, lateral-acceleration speed choice, held-out calibration</dd></div>
+          <div><dt>Type</dt><dd>Independent project, methods showcase</dd></div>
+          <div><dt>Credit</dt><dd>Solo project; data by Vos, Farah &amp; Hagenzieker (TU Delft)</dd></div>
+        </dl>
+      </div>
+
+      <article class="project-body">
+        <figure>
+          <video controls muted playsinline preload="metadata" src="/projects/curve-driver-model/dr2_curves_video.mp4"></video>
+          <figcaption>Three curves (radius 60, 250 and 800&nbsp;m), 25 simulated drivers each. Left: overview and a chase view of the median driver at true scale. Right: lateral position in the lane and speed along the road. Each driver drives alone (there is no car following); they are shown 0.6&nbsp;s apart.</figcaption>
+        </figure>
+
+        <h2>Why</h2>
+        <p>Road design is judged by how drivers will behave on it: how fast they enter a curve, how much they slow down, how close they come to the lane edge. Road engineers have long answered the speed question with operating-speed regressions (the 85th-percentile speed, V85, against curve radius), and driving simulators and automated-driving tests now describe roads in the ASAM OpenDRIVE and OpenSCENARIO standards.</p>
+        <p>This project connects the two: curves built in OpenDRIVE, driven by a classic driver model, with the model&rsquo;s speed choice checked against real drivers on real curves, once, on curves it had not seen.</p>
+
+        <h2>What I built</h2>
+        <ul>
+          <li><strong>Roads.</strong> Straight &ndash; clothoid &ndash; circular arc &ndash; clothoid &ndash; straight, one lane each way, written as OpenDRIVE with the scenariogeneration library. A 126-road grid varies radius (60&ndash;800&nbsp;m), transition length (clothoid parameter A/R 0, 0.35, 0.7), lane width (2.75&ndash;3.75&nbsp;m) and curve direction. My own geometry sampler matches esmini&rsquo;s road manager to within 3&nbsp;&micro;m.</li>
+          <li><strong>Drivers.</strong> A kinematic car steered by the two-point model of Salvucci and Gray (2004): steering responds to a near point 6.2&nbsp;m ahead and a far point, the tangent point of the inner lane edge in curves. Steering noise is set so that lane keeping on a straight road matches a chosen spread (SDLP 0.15&ndash;0.25&nbsp;m). Speed in a curve comes from a lateral-acceleration limit that falls with speed, plus superelevation, with drivers braking ahead of the curve. Each driver has their own limit.</li>
+          <li><strong>Scenarios.</strong> Every simulated run is exported as an OpenSCENARIO file that replays in esmini, the open-source scenario player.</li>
+          <li><strong>Calibration and one test.</strong> Real speeds from the 4TU dataset of Vos, Farah and Hagenzieker: 153 curves, radius 60&ndash;801&nbsp;m. Curves were split 108 for training and 45 held out before any speed was looked at. Three speed models were fitted on the training curves and one was chosen by cross-validation. The pass rule was fixed in advance: error within 2&nbsp;km/h of a log-radius regression refitted on the same curves, and the same slope against radius as the data. The held-out curves were then used once.</li>
+        </ul>
+
+        <h2 id="demo">Try it: your own curve</h2>
+        <p>Set the radius, transition length, lane width and superelevation; the drivers re-run in your browser with the calibrated model. Watch the speed panel as the radius shrinks, then set the transition length to 0 on a tight curve and look at the lateral panel.</p>
+        <iframe class="demo-frame" src="/projects/curve-driver-model/curve_demo.html?embed=1" title="Interactive curve and driver demo" loading="lazy"></iframe>
+
+        <h2 id="results">Results</h2>
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-value">8.1 vs 8.2</div><div class="stat-label">km/h error (RMSE) on 45 held-out curves, driver model vs log-radius regression</div></div>
+          <div class="stat"><div class="stat-value">26.6</div><div class="stat-label">km/h per unit of ln(radius), model slope; data 27.1 (95&nbsp;% CI 23.2&ndash;30.8)</div></div>
+          <div class="stat"><div class="stat-value">&plusmn;15</div><div class="stat-label">km/h spread between curves of the same radius, missed by every model</div></div>
+          <div class="stat"><div class="stat-value">1.3 &rarr; 3.7&nbsp;s</div><div class="stat-label">time-to-line-crossing margin on a 60&nbsp;m curve, no transition vs a long one (model)</div></div>
+        </div>
+
+        <figure>
+          <img src="/projects/curve-driver-model/fig_step4_v85_radius.png" alt="Left: V85 against curve radius for 108 training and 45 test curves with the driver model and the log-radius regression. Right: prediction errors on the held-out curves for both." loading="lazy">
+          <figcaption>Left: V85 where braking ends on each curve, with the calibrated driver model and the refitted log-radius regression. Right: errors on the 45 held-out curves. The two methods miss the same curves in the same direction.</figcaption>
+        </figure>
+
+        <p><strong>The driver model matches the regression; it does not beat it.</strong> On the held-out curves its error was 8.1&nbsp;km/h against 8.2&nbsp;km/h, and its slope against radius sat inside the data&rsquo;s interval, so the pass rule was met. It does this from a mechanism (a lateral-acceleration limit that falls with speed, plus superelevation) and without using the number of lanes, which the regression uses. Most of the remaining error is shared: curves of the same radius differ by about &plusmn;15&nbsp;km/h, and every model under-predicts curves of 100&ndash;200&nbsp;m by 7&ndash;10&nbsp;km/h, so something beyond radius and superelevation sets those speeds.</p>
+
+        <figure>
+          <img src="/projects/curve-driver-model/fig_step3_clothoid_direction_calibrated.png" alt="Between-driver lateral spread, mean offset toward the inside of the curve, and 5th-percentile time to line crossing against radius, for three transition lengths and both curve directions." loading="lazy">
+          <figcaption>Model behaviour on the grid (lane 3.25&nbsp;m, calibrated speeds). Right: on tight curves the safety margin to the lane edge depends strongly on the transition curve. Middle: the model cuts tight curves toward the inside, by about 0.3&nbsp;m at 60&nbsp;m radius.</figcaption>
+        </figure>
+        <p><strong>Transition curves buy margin on tight bends.</strong> On a 60&nbsp;m curve, the 5th-percentile time to line crossing rises from about 1.3&nbsp;s without a clothoid to about 2.2&nbsp;s with a short one and 3.7&nbsp;s with a long one. Above about 250&nbsp;m the transition hardly matters. Left curves come out slightly faster than right ones for a geometric reason: in a left curve the driving lane is the outer lane.</p>
+
+        <h2>What this is not</h2>
+        <ul>
+          <li><strong>Lateral behaviour is not validated.</strong> Only the speed model was tested against real drivers. Lane position, curve cutting and time to line crossing are what the model does, and a 2024 study found that the classic two-point model fits individual drivers&rsquo; curve steering poorly. The model also does not adapt to lane width; lane width only changes the margins.</li>
+          <li><strong>Not a workload measure.</strong> Time to line crossing and steering rate are proxies for demand, not measured workload.</li>
+          <li><strong>One kind of road and driver.</strong> Dutch freeway curves and connectors only, no rural two-lane roads. The speed profiles come from navigation-app users, who drive faster than average according to the data authors. Curves were split one by one because the data has no road-section id, so neighbouring curves can sit on both sides of the split.</li>
+          <li><strong>Two choices the data cannot pin down.</strong> The desired-speed cap (140&nbsp;km/h) never binds below 800&nbsp;m radius and is not identified; the steering gains were tuned on synthetic roads only and two of them ended on the edge of the search grid.</li>
+          <li><strong>Not new science.</strong> Two-point steering, lateral-acceleration speed choice and operating-speed regressions are all established. What is here is an open, end-to-end pipeline from OpenDRIVE geometry to a driver model checked once against real curves.</li>
+        </ul>
+
+        <h2>Checks</h2>
+        <ul>
+          <li>My OpenDRIVE sampler against esmini&rsquo;s road manager: positions within 3&nbsp;&micro;m, heading and lane curvature exact.</li>
+          <li>The full driver simulation against the calibration&rsquo;s point-mass speeds on 10 training curves: within 0.7&nbsp;km/h.</li>
+          <li>The in-browser demo against the Python model with noise off: identical speeds, lateral spread, offset and margins.</li>
+          <li>The simulation video showed one car leaving its lane. That exposed two bugs in the steering code, a tangent point that was never used and a speed-dependent sampling artefact, which were fixed before the final runs. The held-out speed test does not use the steering model and was not affected.</li>
+          <li>A second real-traffic source (Argoverse 2) was checked and dropped before calibration: too few curves of useful radius.</li>
+        </ul>
+
+        <div class="refs">
+          <p><strong>Data.</strong> Vos, J., Farah, H. &amp; Hagenzieker, M. Data underlying the publication: Speed behaviour upon approaching freeway curves. 4TU.ResearchData, CC BY 4.0. <a href="https://doi.org/10.4121/e298fc48-daa8-436f-a5f7-a12030f6ebed" target="_blank" rel="noopener">doi:10.4121/e298fc48-daa8-436f-a5f7-a12030f6ebed</a>; Vos, Farah &amp; Hagenzieker (2021) <em>Accident Analysis &amp; Prevention</em> <a href="https://doi.org/10.1016/j.aap.2021.106276" target="_blank" rel="noopener">doi:10.1016/j.aap.2021.106276</a>; Vos &amp; Farah (2022) <em>EJTIR</em> <a href="https://doi.org/10.18757/ejtir.2022.22.2.6114" target="_blank" rel="noopener">doi:10.18757/ejtir.2022.22.2.6114</a>.</p>
+          <p><strong>Driver models.</strong> Salvucci &amp; Gray (2004) A two-point visual control model of steering. <em>Perception</em> <a href="https://doi.org/10.1068/p5343" target="_blank" rel="noopener">doi:10.1068/p5343</a>; Reymond et al. (2001) Role of lateral acceleration in curve driving. <em>Human Factors</em> <a href="https://doi.org/10.1518/001872001775898188" target="_blank" rel="noopener">doi:10.1518/001872001775898188</a>; generalised two-point model and fit of the classic form (2024) <a href="https://arxiv.org/abs/2406.03622" target="_blank" rel="noopener">arXiv:2406.03622</a>.</p>
+          <p><strong>Tools.</strong> <a href="https://github.com/esmini/esmini" target="_blank" rel="noopener">esmini</a> (OpenSCENARIO player); <a href="https://github.com/pyoscx/scenariogeneration" target="_blank" rel="noopener">scenariogeneration</a> (OpenDRIVE / OpenSCENARIO in Python); ASAM OpenDRIVE and OpenSCENARIO standards.</p>
+        </div>
+      </article>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><div class="dir">Back</div><div class="name">All projects</div></a>
+        <a class="next" href="/projects/neuroprosthetic-bp-control.html"><div class="dir">Next</div><div class="name">Does a Blood-Pressure Neuroprosthesis Need a Smarter Controller, or Just a Posture Sensor?</div></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
