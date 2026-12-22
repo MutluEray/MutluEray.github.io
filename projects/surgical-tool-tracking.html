@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Well Can a Laptop Track Surgical Instruments? Tested on Recordings It Never Saw | Eray Mutlu</title>
+  <meta name="description" content="Stereo keypoint tracking of da Vinci instruments on a laptop: detection, Kalman tracking, 3D and measured speed, tested on 14 held-out recordings with rules fixed beforehand.">
+  <meta property="og:title" content="How Well Can a Laptop Track Surgical Instruments? Tested on Recordings It Never Saw">
+  <meta property="og:description" content="Stereo keypoint tracking of da Vinci instruments on a laptop: detection, Kalman tracking, 3D and measured speed, tested on 14 held-out recordings with rules fixed beforehand.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/surgical-tool-tracking.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .clips { display: grid; gap: 1rem; margin: 1.5rem 0 0.5rem; }
+    @media (min-width: 860px) { .clips { grid-template-columns: repeat(3, 1fr); } }
+    .clips figure { margin: 0; }
+    .clips video { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #000; display: block; }
+    .clips figcaption, .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; }
+    .project-body figure { margin: 1.75rem 0; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; margin: 1rem 0 0.5rem; }
+    .tbl th, .tbl td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: right; }
+    .tbl th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+    .tbl td:first-child, .tbl th:first-child { text-align: left; }
+    .tbl tr.flag td { background: #FBF1E1; }
+    .tbl-wrap { overflow-x: auto; }
+    .stat-grid { display: grid; gap: 0 1rem; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#clinical">Clinical AI that can be checked</a></p>
+        <h1 class="page-title">How Well Can a Laptop Track Surgical Instruments? Tested on Recordings It Never Saw</h1>
+        <p class="lead">A pipeline that finds two robotic surgical instruments in stereo video, tracks them and places them in 3D, all on a laptop. Tracking is smooth and bridges gaps, but on new recordings the keypoints are not accurate enough for 3D guidance.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/surgical-tool-keypoint-tracking-stereo" target="_blank" rel="noopener">Code on GitHub</a>
+          <a class="btn" href="#results">Results</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>SurgPose, 34 stereo recordings (CC BY 4.0)</dd></div>
+          <div><dt>Methods</dt><dd>YOLO26-pose, Kalman filter, Hungarian matching, stereo triangulation, OpenCV</dd></div>
+          <div><dt>Type</dt><dd>Independent project, engineering showcase</dd></div>
+          <div><dt>Hardware</dt><dd>MacBook, Apple M2</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body">
+        <figure>
+          <video controls muted playsinline preload="metadata" style="width:100%;border:1px solid var(--rule);border-radius:4px;background:#000" src="/projects/surgical-tool-tracking/sv1_tracking.mp4"></video>
+          <figcaption>Three test recordings. Coloured dots are the tracked keypoints, white rings the labels. The instruments share the same shaft and wrist and differ mainly in their jaws, shown in the close-ups. Frames were captured step by step, so this is not real-time footage. Video frames: SurgPose, CC BY 4.0.</figcaption>
+        </figure>
+
+        <h3>Why</h3>
+        <p>A robot that assists in surgery needs to know where the instruments are. The robot&rsquo;s own joint readings are not exact enough in the camera image, so the instruments have to be found in the video. I wanted to build that chain end to end on ordinary hardware, and to measure where it breaks when the recording is new.</p>
+
+        <h3>What the pipeline does</h3>
+        <ul>
+          <li><strong>Detect.</strong> A small pose network (YOLO26n, 2.8 million parameters) marks five points on each instrument: shaft, wrist, jaw base and two tips. Trained on 15 recordings, with training stopped on 5 others.</li>
+          <li><strong>Track.</strong> Each instrument is matched from frame to frame, and a constant-velocity Kalman filter smooths each point using past frames only.</li>
+          <li><strong>Place in 3D.</strong> The same points found in the left and right view are triangulated. The alternative is one detection plus dense stereo matching.</li>
+          <li><strong>Time it.</strong> Every stage is timed on the laptop&rsquo;s GPU and CPU, one stereo pair at a time.</li>
+        </ul>
+        <p>The 14 test recordings were opened once, after the model, settings and pass rules were fixed.</p>
+
+        <h3 id="results">Results</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-value">&minus;65%</div><div class="stat-label">jitter with the Kalman filter, for 0.9% more error</div></div>
+          <div class="stat"><div class="stat-value">0.69 vs 0.98</div><div class="stat-label">keypoint accuracy (mAP), test recordings vs tuning recordings</div></div>
+          <div class="stat"><div class="stat-value">6&ndash;13 mm</div><div class="stat-label">median 3D error per test recording</div></div>
+          <div class="stat"><div class="stat-value">21 per second</div><div class="stat-label">stereo pairs on the laptop GPU as planned; 47 after one fix</div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Claim, fixed beforehand</th><th>Test result</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr class="flag"><td>Detector usable: at least 80% of points close to the label, on tuning recordings and on test recordings with familiar tissue</td><td>99% and 73%</td><td>Fail</td></tr>
+              <tr><td>Much worse on new tissue and light (mAP drop of 0.10 or more)</td><td>0.72 to 0.67</td><td>Not shown</td></tr>
+              <tr><td>Kalman filter lowers jitter by 30% or more, with at most 5% more error</td><td>&minus;65%, +0.9%</td><td>Pass</td></tr>
+              <tr><td>Kalman filter beats simple smoothing</td><td>1.05 px less jitter, same error</td><td>Pass</td></tr>
+              <tr><td>Kalman filter bridges missing detections better than holding the last position</td><td>4.5 px better over 5 frames, 12 px over 15</td><td>Pass</td></tr>
+              <tr><td>Two detections beat one detection plus dense matching in 3D</td><td>better on 9 of 14</td><td>Pass</td></tr>
+              <tr class="flag"><td>30 stereo pairs per second, 95% of the time</td><td>56 ms, limit 33.3 ms</td><td>Fail</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">&ldquo;Close&rdquo; means within 10% of the instrument&rsquo;s size in the image. Verdicts on the filter and on 3D use 95% bootstrap intervals over the 14 recordings.</p>
+
+        <figure>
+          <img src="/projects/surgical-tool-tracking/fig2_tracking.png" alt="Three panels: error of one tip over 120 frames for raw detections and the Kalman filter; jitter per test recording for labels, raw detections, exponential smoothing and Kalman; error during gaps of 5, 15 and 30 frames for holding the last position and for the Kalman filter." loading="lazy">
+          <figcaption>Tracking on the 14 test recordings. The filter removes jitter but cannot remove slow errors (a). It stays closer to the truth when detections drop out (c).</figcaption>
+        </figure>
+
+        <h3>Where the detector fails</h3>
+        <p><strong>New tissue and dim light are not enough to explain it.</strong> Both recordings with ProGrasp forceps have new tissue and half the light, and still score 0.99. Needle drivers do badly even on familiar tissue at full light.</p>
+        <p><strong>Part of the error is a constant shift.</strong> On many instruments the predicted points sit a fixed distance from the labelled ones. Removing that shift lowers the average error from 13.2 to 8.4 pixels. The most likely reason is that the labelled spots were not at the same place on every tool or in every recording, but this data cannot prove it. The analysis was done after seeing the test, so it explains the score and does not replace it.</p>
+        <figure>
+          <img src="/projects/surgical-tool-tracking/fig1_accuracy.png" alt="Median keypoint error per recording, as measured and after removing each tool's fixed offset, for 5 tuning and 14 test recordings grouped by tissue and light." loading="lazy">
+          <figcaption>Median error per recording, before and after removing each tool&rsquo;s fixed offset. Offsets were measured on the first half of a recording and tested on the second.</figcaption>
+        </figure>
+
+        <h3>3D is the weak link</h3>
+        <p>At this working distance, one pixel of disagreement between the two views moves a point by about 1.5&nbsp;mm in depth. The labels themselves match the robot&rsquo;s motion to 1.3&ndash;3.2&nbsp;mm at the jaw base, so most of the 6&ndash;13&nbsp;mm error comes from the detector. Dense matching was better on five recordings, but on others it failed badly, with median tip errors of up to 83&nbsp;mm.</p>
+        <figure>
+          <img src="/projects/surgical-tool-tracking/fig3_stereo.png" alt="Left: depth of one instrument tip over 1000 frames from raw detections, Kalman tracks and labels. Right: tip error of two-view triangulation against one detection plus dense matching, one dot per test recording." loading="lazy">
+          <figcaption>Left: depth of one tip over a whole recording. Right: the two ways of getting depth, on the same frames.</figcaption>
+        </figure>
+
+        <h3>Speed</h3>
+        <p>The planned pipeline missed its target. The timing showed why: half of the time went into shrinking the images, not into the network. A cheaper resize brought the 95th percentile from 56 to 24&nbsp;ms, or 47 stereo pairs per second. Accuracy did not change on the tuning recordings; I did not rerun the test set with it, so the planned result stands as a fail.</p>
+        <figure>
+          <img src="/projects/surgical-tool-tracking/fig4_latency.png" alt="Stacked bars of time per stereo pair for resizing and detection: GPU as planned, GPU with a faster resize, and CPU as planned, against the 33.3 millisecond limit." loading="lazy">
+          <figcaption>Time per stereo pair on an Apple M2. Tracking and triangulation take under half a millisecond. Reading the video, camera and display delays are not included. *Changed after the planned run.</figcaption>
+        </figure>
+
+        <h3>What this is not</h3>
+        <ul>
+          <li><strong>Not surgery.</strong> The tissue is ex vivo and only a background. There is no blood or smoke, and the instruments never cover each other.</li>
+          <li><strong>Not real-time tracking.</strong> The images were captured one step at a time. The speeds are processing speeds.</li>
+          <li><strong>Not an identity test.</strong> Each arm stays on its own side, so the tracker never had the chance to swap them.</li>
+          <li><strong>Not comparable with published scores.</strong> The dataset&rsquo;s authors do not state all their scoring constants, so I used my own evaluator.</li>
+          <li><strong>Not new science.</strong> Each stage, and the full chain, has been published before. One training run, no repeats.</li>
+        </ul>
+
+        <div class="refs">
+          <p><strong>Data.</strong> Wu et al. (2025) SurgPose: a dataset for articulated robotic surgical tool pose estimation and tracking. <em>IEEE ICRA</em>. <a href="https://doi.org/10.1109/icra55743.2025.11127958" target="_blank" rel="noopener">doi:10.1109/icra55743.2025.11127958</a> &middot; <a href="https://doi.org/10.5281/zenodo.15278516" target="_blank" rel="noopener">Zenodo</a></p>
+          <p><strong>Related work.</strong> Gruijthuijsen et al. (2022) <em>Frontiers in Robotics and AI</em> <a href="https://doi.org/10.3389/frobt.2022.832208" target="_blank" rel="noopener">doi:10.3389/frobt.2022.832208</a> (stereo tooltips with a Kalman filter); Hu et al. (2026) <a href="https://doi.org/10.48550/arXiv.2603.11404" target="_blank" rel="noopener">arXiv:2603.11404</a> (render-based tracking on the same dataset).</p>
+          <p><strong>Tools.</strong> <a href="https://github.com/ultralytics/ultralytics" target="_blank" rel="noopener">Ultralytics YOLO</a> (AGPL-3.0), OpenCV.</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><div class="dir">Back</div><div class="name">All projects</div></a>
+        <a class="next" href="/projects/stroke-lesion-unet.html"><div class="dir">Next</div><div class="name">3D U-Net for Ischemic Stroke Lesion Segmentation</div></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
