@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can One ECG Lead Tell When You Sleep, Even With Sleep Apnea? | Eray Mutlu</title>
+  <meta name="description" content="Sleep staging from a single ECG lead on 985 clinical nights, tested by apnea severity and around apnea events, with an EEG model as control.">
+  <meta property="og:title" content="Can One ECG Lead Tell When You Sleep, Even With Sleep Apnea?">
+  <meta property="og:description" content="Sleep staging from a single ECG lead on 985 clinical nights, tested by apnea severity and around apnea events, with an EEG model as control.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/ecg-sleep-staging.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .viewer-frame { display: block; width: 100%; height: 880px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; margin: 1.25rem 0 0.75rem; }
+    .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; }
+    .project-body figure { margin: 1.75rem 0; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; margin: 1rem 0 0.5rem; }
+    .tbl th, .tbl td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: right; }
+    .tbl th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+    .tbl td:first-child, .tbl th:first-child { text-align: left; }
+    .tbl-wrap { overflow-x: auto; }
+    .stat-grid { display: grid; gap: 0 1rem; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#clinical">Clinical AI that can be checked</a></p>
+        <h1 class="page-title">Can One ECG Lead Tell When You Sleep, Even With Sleep Apnea?</h1>
+        <p class="lead">A home apnea test without EEG does not know when you were asleep, so it tends to underrate apnea. On 985 clinical nights, sleep time estimated from one ECG lead halved the severity errors this causes, and staging was no worse in severe apnea.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/ecg-sleep-staging-under-apnea" target="_blank" rel="noopener">Code on GitHub</a>
+          <a class="btn" href="#night">Look inside a night</a>
+          <a class="btn" href="#results">Results</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>PhysioNet/CinC Challenge 2018, 985 overnight sleep studies from Massachusetts General Hospital</dd></div>
+          <div><dt>Methods</dt><dd>Heart-rate variability and ECG-derived respiration, recurrent network (BiGRU), gradient boosting, matched within-night comparison</dd></div>
+          <div><dt>Type</dt><dd>Independent project, analysis plan fixed beforehand</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body">
+        <h3 id="night">Look inside a night</h3>
+        <p>Four real nights, scored three times: by a human, by a model that sees one EEG lead, and by a model that sees only the heartbeat. Drag the slider, or jump to a moment where the models part ways. Filled labels are disagreements with the human scorer, and the shaded bands are apnea events.</p>
+        <p>It opens on the severe night. Heart rate jumps after each apnea, and the ECG model reads one of these jumps as waking up, while the human and the EEG model say light sleep.</p>
+        <iframe class="viewer-frame" src="/projects/ecg-sleep-staging/viewer/night-viewer.html" title="Interactive viewer: EEG, ECG and sleep stage labels across four nights" loading="lazy"></iframe>
+        <p class="small">Four examples show how the models behave, not how often. Over all 985 nights, the ECG model near apneas actually leans towards light sleep, as shown below.</p>
+
+        <h3>Why</h3>
+        <p>Apnea severity is the number of breathing events per hour of <em>sleep</em>. Sleep is normally scored from EEG in a lab. Many home tests have no EEG and divide by the time spent in bed instead, which makes the result look better than it is.</p>
+        <p>The heartbeat carries information about sleep stages, and a single ECG lead is easy to wear. But apnea events make the heart rate swing. So does staging from the heartbeat fail in the very patients who need it?</p>
+
+        <h3>How it works</h3>
+        <ul>
+          <li><strong>From heartbeat to features.</strong> Heart rate, its variability and a breathing signal hidden in the ECG are measured every 30 seconds, in 5-minute windows.</li>
+          <li><strong>A small network reads the whole night</strong> and labels every 30 seconds as wake, light, deep or REM sleep. Each night is scored by a model that never saw it.</li>
+          <li><strong>The same network on one EEG lead is the control.</strong> If both struggle near apneas, those moments are hard for any model, not just for ECG.</li>
+          <li><strong>Like is compared with like.</strong> Within the same night and the same true stage, moments near a breathing event are compared with moments far from one.</li>
+        </ul>
+
+        <h3 id="results">Results</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-value">19% to 10%</div><div class="stat-label">nights in the wrong severity class, time in bed vs ECG sleep time</div></div>
+          <div class="stat"><div class="stat-value">0.56</div><div class="stat-label">agreement with human scoring (kappa) from ECG; 0.74 from one EEG lead</div></div>
+          <div class="stat"><div class="stat-value">0.55 vs 0.53</div><div class="stat-label">mean kappa per night in severe apnea vs none</div></div>
+          <div class="stat"><div class="stat-value">30 min</div><div class="stat-label">typical error in total sleep time for one night</div></div>
+        </div>
+
+        <h3>Knowing when someone sleeps fixes half of the severity errors</h3>
+        <p>I kept the breathing events scored in the lab and changed only what they were divided by. Time in bed put 19.3% of nights in the wrong severity class, always too low. ECG sleep time cut that to 9.6%, with errors in both directions.</p>
+        <figure>
+          <img src="/projects/ecg-sleep-staging/fig3_sleep_time.png" alt="Left: difference between ECG and lab sleep time for 985 nights, with the average and 95% limits. Right: share of nights in the wrong severity class when dividing by time in bed or by ECG sleep time." loading="lazy">
+          <figcaption>Left: on average ECG sleep time is only 3.5 minutes short, but one night can be off by about 90 minutes either way. Right: this assumes the breathing events themselves are counted perfectly.</figcaption>
+        </figure>
+
+        <h3>Severe apnea did not break it</h3>
+        <p>Agreement with human scoring did not fall with apnea severity, also after correcting for age and sex. Two earlier studies on the same recordings found the same. Age mattered more: about 0.03 kappa lost per 10 years.</p>
+        <figure>
+          <img src="/projects/ecg-sleep-staging/fig2_severity.png" alt="Agreement with human sleep scoring per night for ECG and EEG models in four groups of apnea severity." loading="lazy">
+          <figcaption>Each faint dot is one night. In a few other datasets, published models lose a little agreement in severe apnea.</figcaption>
+        </figure>
+
+        <h3>Around apnea events, a prediction that turned out wrong</h3>
+        <p>I expected ECG staging to get worse near breathing events. Instead, the share of correct labels was 6.8 points higher there. That sounds like good news, but most of it is a change in habit: near events, the model says &ldquo;light sleep&rdquo; more often. This helps when the true stage is light and hurts when it is deep.</p>
+        <figure>
+          <img src="/projects/ecg-sleep-staging/fig1_near_events.png" alt="Three panels comparing moments near and far from apnea events for ECG and EEG models: share of correct labels by stage, how often each label is used, and how well stages are separated." loading="lazy">
+          <figcaption>Near minus far from an event, with 95% intervals. Right of zero is higher near events. Panel c was added after seeing panels a and b.</figcaption>
+        </figure>
+        <p>A follow-up check looked at how well the model separates the stages, which a simple habit cannot change:</p>
+        <ul>
+          <li><strong>Light from deep sleep:</strong> no clear change near events (AUROC 0.89 both near and far).</li>
+          <li><strong>Light from REM sleep:</strong> slightly worse near events (0.92 vs 0.93), and equally so for EEG.</li>
+        </ul>
+        <p>So the heartbeat keeps its information around apneas. The practical weak spot is deep sleep close to an event, where correct labels drop by 17 points with ECG and 6 with EEG.</p>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Prediction, fixed beforehand</th><th>Result</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td>ECG staging is at least 5 points less accurate near events</td><td>6.8 points more accurate</td><td>Wrong</td></tr>
+              <tr><td>EEG staging is affected less than ECG</td><td>+5.0 vs +6.8 points</td><td>Right in size, not in direction</td></tr>
+              <tr><td>Agreement is slightly lower in severe apnea</td><td>No drop seen</td><td>Not confirmed</td></tr>
+              <tr><td>ECG overestimates sleep time, less reliably in severe apnea</td><td>3.5 min too short, similar spread</td><td>Wrong</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>What this is not</h3>
+        <ul>
+          <li><strong>Not an apnea test.</strong> The breathing events came from the full lab recording. Finding them from ECG is a separate and harder problem.</li>
+          <li><strong>Not ready for single nights.</strong> Sleep time can be off by 90 minutes, and many of the largest overestimates are in nights with little sleep.</li>
+          <li><strong>Not a replacement for EEG.</strong> One EEG lead was clearly better, and ECG labelled 42% of deep sleep as light.</li>
+          <li><strong>Not tested elsewhere.</strong> The model was trained and tested on nights from one hospital, with one training run per model.</li>
+          <li><strong>Not a new staging method.</strong> Staging sleep from heart rhythm is an established field, and the network follows published designs.</li>
+        </ul>
+
+        <div class="refs">
+          <p><strong>Data.</strong> Ghassemi et al. (2018) <em>Computing in Cardiology</em> <a href="https://doi.org/10.22489/CinC.2018.049" target="_blank" rel="noopener">doi:10.22489/CinC.2018.049</a>; <a href="https://physionet.org/content/challenge-2018/1.0.0/" target="_blank" rel="noopener">PhysioNet, Challenge 2018</a>.</p>
+          <p><strong>Same recordings.</strong> Sridhar et al. (2020) <em>npj Digital Medicine</em> <a href="https://doi.org/10.1038/s41746-020-0291-x" target="_blank" rel="noopener">doi:10.1038/s41746-020-0291-x</a>; Pini et al. (2022) <em>Frontiers in Neuroscience</em> <a href="https://doi.org/10.3389/fnins.2022.974192" target="_blank" rel="noopener">doi:10.3389/fnins.2022.974192</a>.</p>
+          <p><strong>Apnea severity in other data.</strong> Sun et al. (2020) <em>Sleep</em> <a href="https://doi.org/10.1093/sleep/zsz306" target="_blank" rel="noopener">doi:10.1093/sleep/zsz306</a>; Bakker et al. (2021) <em>Journal of Clinical Sleep Medicine</em> <a href="https://doi.org/10.5664/jcsm.9192" target="_blank" rel="noopener">doi:10.5664/jcsm.9192</a>.</p>
+          <p><strong>Network design.</strong> Radha et al. (2019) <em>Scientific Reports</em> <a href="https://doi.org/10.1038/s41598-019-49703-y" target="_blank" rel="noopener">doi:10.1038/s41598-019-49703-y</a>.</p>
+          <p><strong>Apnea events and staging.</strong> Willemen et al. (2015) <em>Physiological Measurement</em> <a href="https://doi.org/10.1088/0967-3334/36/10/2103" target="_blank" rel="noopener">doi:10.1088/0967-3334/36/10/2103</a>; Huysmans et al. (2021) <em>Frontiers in Digital Health</em> <a href="https://doi.org/10.3389/fdgth.2021.685766" target="_blank" rel="noopener">doi:10.3389/fdgth.2021.685766</a>.</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><div class="dir">Back</div><div class="name">All projects</div></a>
+        <a class="next" href="/projects/surgical-tool-tracking.html"><div class="dir">Next</div><div class="name">How Well Can a Laptop Track Surgical Instruments? Tested on Recordings It Never Saw</div></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
