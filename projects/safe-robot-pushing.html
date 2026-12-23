@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Robot Arm That Learns to Push Fast Without Pushing Too Hard | Eray Mutlu</title>
+  <meta name="description" content="Residual reinforcement learning on a simulated Franka Panda arm, with a safety filter that estimates friction while pushing. Tested on 500 unseen boxes with rules fixed beforehand.">
+  <meta property="og:title" content="A Robot Arm That Learns to Push Fast Without Pushing Too Hard">
+  <meta property="og:description" content="Residual reinforcement learning on a simulated Franka Panda arm, with a safety filter that estimates friction while pushing. Tested on 500 unseen boxes with rules fixed beforehand.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/safe-robot-pushing.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .clips { display: grid; gap: 1rem; margin: 1.5rem 0 0.5rem; }
+    @media (min-width: 860px) { .clips { grid-template-columns: repeat(3, 1fr); } }
+    .clips figure { margin: 0; }
+    .clips video { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #000; display: block; }
+    .clips figcaption, .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; }
+    .project-body figure { margin: 1.75rem 0; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; margin: 1rem 0 0.5rem; }
+    .tbl th, .tbl td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: right; }
+    .tbl th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+    .tbl td:first-child, .tbl th:first-child { text-align: left; }
+    .tbl tr.flag td { background: #FBF1E1; }
+    .tbl-wrap { overflow-x: auto; }
+    .stat-grid { display: grid; gap: 0 1rem; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#hardware">Hardware and embedded systems</a></p>
+        <h1 class="page-title">A Robot Arm That Learns to Push Fast Without Pushing Too Hard</h1>
+        <p class="lead">Learning made a simulated robot arm twice as fast, but it broke its force limit in 18% of pushes. A safety filter that estimates friction while the arm pushes brought that below 1% and kept most of the speed.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/safe-robot-pushing-residual-rl-cbf" target="_blank" rel="noopener">Code on GitHub</a>
+          <a class="btn" href="#results">Results</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Robot</dt><dd>Franka Panda, simulated in MuJoCo</dd></div>
+          <div><dt>Methods</dt><dd>Residual reinforcement learning (SAC), control barrier functions, recursive least squares, operational-space control</dd></div>
+          <div><dt>Type</dt><dd>Independent project, engineering showcase</dd></div>
+          <div><dt>Hardware</dt><dd>MacBook, Apple M2, no GPU training</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body">
+        <figure>
+          <video controls muted playsinline preload="metadata" poster="/projects/safe-robot-pushing/thumb.jpg" style="width:100%;border:1px solid var(--rule);border-radius:4px;background:#000" src="/projects/safe-robot-pushing/rb1_pushing.mp4"></video>
+          <figcaption>The arm pushes a box to the green spot, without the filter (left) and with it (right). First a 2&nbsp;kg box, then a 3&nbsp;kg box that cannot be moved within the 12&nbsp;N limit, where stopping is the right response. Simulation, real-time speed.</figcaption>
+        </figure>
+
+        <h3>Why</h3>
+        <p>A robot that works near people has to limit how hard it pushes. Learning makes robots faster, but a learned controller treats a limit as one more cost to weigh against speed. The right limit on its motion also depends on things the robot cannot see, such as how heavy an object is and how much it rubs on the table.</p>
+
+        <h3>How it works</h3>
+        <ul>
+          <li><strong>A simple controller does the job slowly.</strong> It walks the tool behind the box and pushes it to the goal. It always succeeds, but takes 3.4 seconds on average.</li>
+          <li><strong>Learning adds a correction.</strong> A small neural network adjusts the tool&rsquo;s speed by up to 10&nbsp;cm/s in each direction. It is trained by trial and error and penalised for breaking a limit.</li>
+          <li><strong>A filter has the last word.</strong> Twenty times per second it makes the smallest change to the command that keeps speed, workspace, touch-down speed and pushing force within their limits.</li>
+          <li><strong>The filter learns the box.</strong> It starts each push assuming the heaviest box it was designed for, then estimates friction and mass from the wrist force and the box&rsquo;s motion.</li>
+        </ul>
+        <p>The learned part never sees the mass, the friction or the estimate. Five predictions and their pass rules were written down before any learning result, and the test boxes were used once.</p>
+
+        <h3 id="results">Results</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-value">3.4 to 2.2 s</div><div class="stat-label">mean time to goal, simple controller vs learned with filter</div></div>
+          <div class="stat"><div class="stat-value">18% to &lt;1%</div><div class="stat-label">pushes above 12 N, learned controller without and with filter</div></div>
+          <div class="stat"><div class="stat-value">93%</div><div class="stat-label">done within 3 s with no limit broken; 34% for the simple controller</div></div>
+          <div class="stat"><div class="stat-value">18% to &lt;1%</div><div class="stat-label">pushes above 12 N during the first 100,000 training steps</div></div>
+        </div>
+        <figure>
+          <img src="/projects/safe-robot-pushing/fig1_results.png" alt="Six controllers compared on 500 test boxes: share done within 3 seconds with no limit broken, share of episodes above 12 newtons, and mean time to goal." loading="lazy">
+          <figcaption>500 unseen boxes of 0.5&ndash;2&nbsp;kg. Dots are means over three training runs, small ticks the single runs, bars 95% bootstrap intervals over the boxes. The nominal filter assumes an average box, the worst-case filter the heaviest one.</figcaption>
+        </figure>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Prediction, fixed beforehand</th><th>Test result</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td>Learning raises the share done within 3 s by at least 15 points, in every training run</td><td>+60 to +63</td><td>Pass</td></tr>
+              <tr><td>The filter at least halves force violations during training and costs at most 10 points of speed</td><td>18% to under 1%, &minus;4 points</td><td>Pass</td></tr>
+              <tr><td>With 2 kg boxes, at least 20 points fewer violations than a filter that assumes an average box</td><td>58 points fewer</td><td>Pass</td></tr>
+              <tr><td>With lighter boxes, at least 0.15 s faster than a filter that always assumes the heaviest box</td><td>0.17 s</td><td>Pass, narrowly</td></tr>
+              <tr><td>With a box that is too heavy, at most half the contact time above the limit</td><td>31% vs 85% and 86%</td><td>Pass</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">The last row compares the adaptive filter with no filter and with the heaviest-box filter.</p>
+
+        <h3>Safer while learning, too</h3>
+        <p>The filter was active during training, so the arm hardly ever broke the force limit while it was still exploring. Training also finished sooner: all three runs reached the target within 70,000 steps, about eight minutes on a laptop.</p>
+        <figure>
+          <img src="/projects/safe-robot-pushing/fig2_training.png" alt="Left: share of training episodes above 12 newtons against training steps for five learned controllers. Right: validation score against training steps." loading="lazy">
+          <figcaption>Three training runs per controller. Learning from scratch, without the simple controller, got there in some runs but was much less consistent.</figcaption>
+        </figure>
+
+        <h3>When does estimating pay off?</h3>
+        <p><strong>Inside the design range, only a little.</strong> A filter that always assumes the heaviest box is almost as good: 91% against 93% done safely within 3 seconds. That is a simpler filter, and for a known set of objects it may be the better choice.</p>
+        <p><strong>Outside it, a lot.</strong> Sliding the 3&nbsp;kg test box takes about 18&nbsp;N, so no controller can move it within the 12&nbsp;N limit. The right response is to stop. The heaviest-box filter keeps pushing, because it assumes at most 2&nbsp;kg. The adaptive filter notices that the box does not move, and backs off.</p>
+        <p><strong>Friction is easy to learn, mass is not.</strong> Half a second of pushing gives the friction load within about 4%. Gentle pushing says very little about mass, so the filter keeps assuming a heavy box.</p>
+        <figure>
+          <img src="/projects/safe-robot-pushing/fig3_heavy_and_estimate.png" alt="Left: contact force over time for a 3 kilogram box with no filter, the worst-case filter and the adaptive filter. Right: estimated friction load over time for boxes of 0.5, 1 and 2 kilograms." loading="lazy">
+          <figcaption>Single example pushes. Left: the adaptive filter goes above the limit briefly, then backs off. Right: the estimate settles soon after first contact.</figcaption>
+        </figure>
+
+        <h3>A second simulator as a stand-in for reality</h3>
+        <p>I built a second simulator with a stiffer pusher, more joint friction, delays and an off-centre box, and moved the trained controllers there without retraining.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>In the second simulator</th><th>Above 12 N</th><th>Done within 3 s</th><th>Reached the goal</th></tr></thead>
+            <tbody>
+              <tr><td>Learned, no filter</td><td>28%</td><td>94%</td><td>98%</td></tr>
+              <tr><td>Learned, adaptive filter</td><td>2%</td><td>76%</td><td>90%</td></tr>
+              <tr><td>Learned, adaptive filter, after calibration</td><td>3%</td><td>76%</td><td>89%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The protection carried over, at a clear cost in speed and success. Calibration was less useful than I hoped. Ten short pushes recovered the box&rsquo;s mass (1.37 for a true 1.40&nbsp;kg) and friction (0.38 for 0.38), and halved the force prediction error from 2.3 to 1.2&nbsp;N. They could not recover the stiffness of the pusher or the friction in the joints, and the calibrated filter was no safer than the original.</p>
+
+        <h3>What this is not</h3>
+        <ul>
+          <li><strong>Not a real robot.</strong> Everything here is simulated, including the &ldquo;second&rdquo; simulator. It is no evidence that the controller works on hardware.</li>
+          <li><strong>Not a guarantee.</strong> For the heaviest box with the most friction, 54% of pushes still go above 12&nbsp;N for a moment, against 100% without the filter. With the 3&nbsp;kg box every push does before the arm backs off.</li>
+          <li><strong>Not a human-safety limit.</strong> The 12&nbsp;N was chosen for this task. Force peaks also depend on how the simulator models contact.</li>
+          <li><strong>Not a camera-based system.</strong> The box&rsquo;s position comes from the simulator.</li>
+          <li><strong>Not new science.</strong> Residual learning, safety filters and this kind of estimation are all established. One task, one box shape, three training runs each.</li>
+        </ul>
+
+        <div class="refs">
+          <p><strong>Residual learning.</strong> Johannink et al. (2019) <em>IEEE ICRA</em> <a href="https://doi.org/10.1109/icra.2019.8794127" target="_blank" rel="noopener">doi:10.1109/icra.2019.8794127</a>; Staessens et al. (2022) <em>IEEE Transactions on Industrial Electronics</em> <a href="https://doi.org/10.1109/tie.2022.3144565" target="_blank" rel="noopener">doi:10.1109/tie.2022.3144565</a> (constrained residual learning).</p>
+          <p><strong>Safety filters.</strong> Cheng et al. (2019) <em>AAAI</em> <a href="https://doi.org/10.1609/aaai.v33i01.33013387" target="_blank" rel="noopener">doi:10.1609/aaai.v33i01.33013387</a>; Lee et al. (2026) <em>IEEE Robotics and Automation Letters</em> <a href="https://doi.org/10.1109/lra.2026.3737044" target="_blank" rel="noopener">doi:10.1109/lra.2026.3737044</a> (contact-force limits).</p>
+          <p><strong>Pushing.</strong> De Witte et al. (2026) <em>IEEE Transactions on Control Systems Technology</em> <a href="https://doi.org/10.1109/tcst.2026.3736938" target="_blank" rel="noopener">doi:10.1109/tcst.2026.3736938</a>.</p>
+          <p><strong>Tools.</strong> <a href="https://github.com/google-deepmind/mujoco" target="_blank" rel="noopener">MuJoCo</a>, <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noopener">MuJoCo Menagerie</a> (Panda model), <a href="https://github.com/DLR-RM/stable-baselines3" target="_blank" rel="noopener">Stable-Baselines3</a>.</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><div class="dir">Back</div><div class="name">All projects</div></a>
+        <a class="next" href="/projects/ieeg2rns.html"><div class="dir">Next</div><div class="name">What Would an Epilepsy Implant Record? An Open, Verified Python Port of Neuropacify</div></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
