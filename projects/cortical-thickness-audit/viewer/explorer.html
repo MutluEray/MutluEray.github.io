@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can you forecast a teenage brain? | Eray Mutlu</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--ink:#15232D;--ink2:#33434D;--muted:#56636B;--rule:#D9DFDC;--accent:#0B6B66;--wash:#EAF4F2;--amber:#B7791F;--you:#1D5FA8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink2);font:15px/1.5 'IBM Plex Sans',system-ui,-apple-system,sans-serif}
+.app{padding:16px 18px 18px;max-width:1000px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #AEB9B5;border-radius:6px;min-height:40px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true],button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.steps{border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:14px}
+h2{font:500 22px/1.25 Newsreader,Georgia,serif;color:var(--ink);margin:0 0 4px}
+p{margin:0 0 10px;max-width:44rem}
+.plot{position:relative;margin:6px 0 8px}
+svg,canvas{display:block;width:100%}
+svg text{font:13px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--muted)}
+#chart{touch-action:pan-x;cursor:ns-resize}
+#chart.done{cursor:default}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--you)}
+.guess{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:10px}
+.guess output{font-variant-numeric:tabular-nums;color:var(--you);font-weight:500;min-width:5.5em;text-align:right}
+.say{min-height:3em;color:var(--ink)}
+.bars{display:grid;grid-template-columns:max-content 1fr max-content;gap:8px 12px;align-items:center;max-width:40rem;margin:12px 0}
+.bars i{display:block;height:14px;border-radius:3px}
+.bars b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:4px 0 10px;min-height:24px}
+.key span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--c);margin-right:7px;vertical-align:middle}
+.key .dash::before{height:0!important;background:none!important;border-top:2px dashed var(--amber)}
+#bk::before{height:12px}
+.small{font-size:13px;color:var(--muted)}
+#brain{height:430px;touch-action:pan-y;cursor:grab;border-radius:6px;background:#F5F7F6}
+#brain:active{cursor:grabbing}
+#tip{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);border:1px solid var(--rule);border-radius:6px;padding:8px 12px;font-size:14px;pointer-events:none;max-width:calc(100% - 24px)}
+#tip b{color:var(--ink);font-weight:500;display:block}
+.scale{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin:8px 0 10px}
+.scale i{display:block;height:12px;width:min(300px,50vw);border-radius:3px}
+[hidden]{display:none!important}
+@media(max-width:600px){#tip{position:static;max-width:none;border-radius:0 0 6px 6px;min-height:74px}#brain{height:320px}.app{padding:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <p id="err" role="alert" hidden>The data file for this demo did not load.</p>
+  <div id="all" hidden>
+  <div class="row steps" role="group" aria-label="Steps">
+    <button data-s="1" aria-pressed="true">1. Make a forecast</button>
+    <button data-s="2" aria-pressed="false">2. Spot the problem</button>
+    <button data-s="3" aria-pressed="false">3. See it on the brain</button>
+  </div>
+
+  <section id="s1">
+    <div id="play">
+      <h2 id="who"></h2>
+      <p>This is the average thickness of the cortex at the first scan. Drag the blue dot to where you think the second scan will land.</p>
+      <div class="plot"><svg id="chart" role="img" aria-label="Cortical thickness at the first scan and your forecast for the second"></svg></div>
+      <div class="key"><span class="dash">average for this age and sex</span><span id="bk" style="--c:#C5CACC" hidden>range a rescan alone can cover</span></div>
+      <div class="guess"><label for="g">Your forecast</label><input id="g" type="range" step="0.005"><output id="gv"></output></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="row"><button class="go" id="next"></button><span class="small" id="cnt"></span></div>
+    </div>
+    <div id="end" hidden>
+      <h2 id="verdict"></h2>
+      <p>Typical miss over your ten forecasts. Shorter is better.</p>
+      <div class="bars" id="score"></div>
+      <p id="all65"></p>
+      <p class="small">The ten people come from the 65 whose two visits were processed the same way. They were sorted by how much they changed, and one was taken from each tenth. The model never saw the person it forecasts.</p>
+      <div class="row"><button class="go" data-s="2">Next: spot the problem</button><button id="again">Play again</button></div>
+    </div>
+  </section>
+
+  <section id="s2" hidden>
+    <h2 id="h2"></h2>
+    <p id="t2" aria-live="polite"></p>
+    <div class="plot"><canvas id="fan" role="img" aria-label="Change in cortical thickness for each person between two scans"></canvas></div>
+    <div class="key" id="key"></div>
+    <div class="row"><button class="go" id="act"></button><button id="back" hidden>Start over</button></div>
+  </section>
+
+  <section id="s3" hidden>
+    <h2>Where the extra scan changed the measurement</h2>
+    <p>Drag to turn the brain. Point at or tap a region to read its value. Then switch to one year of ageing: both maps use the same colours.</p>
+    <div class="row"><button data-m="0" aria-pressed="true">Extra scan</button><button data-m="1" aria-pressed="false">One year of ageing</button></div>
+    <div class="plot"><canvas id="brain" role="img" aria-label="Three-dimensional brain coloured by the effect on measured thickness in 68 regions"></canvas><div id="tip"></div></div>
+    <div class="scale"><span id="lo"></span><i id="bar"></i><span id="hi"></span></div>
+    <div class="row" role="group" aria-label="View"><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="inner">Inner side</button></div>
+    <p class="small" style="margin-top:12px">An average brain, not one of the participants. Grey areas have no thickness value. Surface: FreeSurfer fsaverage5; region map: ENIGMA Toolbox.</p>
+  </section>
+  <p class="small" style="margin:12px 0 0">Data: Reproducible Brain Charts, NKI-Rockland Sample. Real measurements without names or IDs; ages are rounded.</p>
+  </div>
+</div>
+<script src="demo_data.js"></script>
+<script src="brain_mesh.js"></script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i), D=window.DEMO, B=window.BRAIN;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mm=(v,s)=>(s?(v<0?'\u2212':'+'):'')+Math.abs(v).toFixed(2)+' mm';
+const size=()=>{if(parent!==self)parent.postMessage({explorer:document.querySelector('.app').offsetHeight+4},'*')};
+new ResizeObserver(size).observe(document.querySelector('.app'));
+if(!D||!B)$('err').hidden=false; else {$('all').hidden=false; start();}
+
+function start(){
+/* ---------- steps ---------- */
+let step=1;
+function go(n){step=n;for(const k of[1,2,3])$('s'+k).hidden=k!==n;
+  document.querySelectorAll('.steps button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===n));
+  if(n===1)draw();if(n===2)fan();if(n===3)brain();size()}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+
+/* ---------- 1. the game ---------- */
+const G=D.game, H=300, NS='http://www.w3.org/2000/svg';
+const R=Math.ceil(20*(.04+Math.max(D.band,...G.map(a=>Math.max(Math.abs(a.y1-a.y0),Math.abs(a.typ-a.y0),Math.abs(a.model-a.y0))))))/20;
+let k=0,shown=false,miss=[],guess=0;
+const el=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);if(x!=null)e.textContent=x;$('chart').append(e);return e};
+function draw(){
+  const a=G[k],c=$('chart'),W=c.clientWidth||600,x0=W<520?58:90,x1=W<520?W*.58:W*.62,y=v=>H/2-(v-a.y0)/R*(H/2-26);
+  c.setAttribute('viewBox',`0 0 ${W} ${H}`);c.style.height=H+'px';c.replaceChildren();c.classList.toggle('done',shown);$('bk').hidden=!shown;
+  for(let v=Math.ceil((a.y0-R)*10)/10;v<=a.y0+R;v+=.1){el('line',{x1:44,x2:W,y1:y(v),y2:y(v),stroke:'#E7EBE9'});el('text',{x:4,y:y(v)+4},v.toFixed(1))}
+  el('line',{x1:44,x2:x1+26,y1:y(a.typ),y2:y(a.typ),stroke:'#B7791F','stroke-dasharray':'5 5'});
+  if(shown){el('rect',{x:x1-26,width:52,y:y(a.y0+D.band),height:y(a.y0-D.band)-y(a.y0+D.band),fill:'#56636B',opacity:.16,rx:4})}
+  el('line',{x1:x0,y1:y(a.y0),x2:x1,y2:y(guess),stroke:'#1D5FA8','stroke-width':2,opacity:shown?.35:1});
+  el('circle',{cx:x0,cy:y(a.y0),r:8,fill:'#15232D'});
+  el('text',{x:x0,y:H-4,'text-anchor':'middle'},'first scan');el('text',{x:x1,y:H-4,'text-anchor':'middle'},a.gap.toFixed(1)+' years later');
+  const L=[['your forecast',guess,'#1D5FA8']];
+  if(shown){el('line',{x1:x0,y1:y(a.y0),x2:x1,y2:y(a.y1),stroke:'#15232D','stroke-width':2.5});
+    L.push(['the model',a.model,'#0B6B66'],['second scan',a.y1,'#15232D'])}
+  L.sort((p,q)=>q[1]-p[1]);let last=-99;const pos=L.map(l=>last=Math.max(last+18,y(l[1])));
+  const over=pos[pos.length-1]-(H-26);if(over>0)for(let i=0;i<pos.length;i++)pos[i]-=over;
+  L.forEach(([t,v,col],i)=>{el('line',{x1:x1+9,y1:y(v),x2:x1+30,y2:pos[i],stroke:col,opacity:.6});
+    el('circle',{cx:x1,cy:y(v),r:t==='your forecast'&&!shown?11:8,fill:t==='the model'?'#fff':col,stroke:col,'stroke-width':3});
+    el('text',{x:x1+34,y:pos[i]+4,style:`fill:${col};font-weight:500`},t)});
+}
+function round(){const a=G[k];shown=false;guess=a.y0;$('play').hidden=false;$('end').hidden=true;
+  $('who').textContent=`A ${a.age}-year-old ${a.sex}, scanned again ${a.gap.toFixed(1)} years later`;
+  const g=$('g');g.min=(a.y0-R+.02).toFixed(3);g.max=(a.y0+R-.02).toFixed(3);g.value=guess;g.disabled=false;
+  $('gv').textContent=mm(0,1);$('say').textContent='';$('next').textContent='Show the second scan';$('cnt').textContent=`Person ${k+1} of ${G.length}`;draw();size()}
+function set(v){if(shown)return;const g=$('g');guess=Math.min(+g.max,Math.max(+g.min,v));g.value=guess;$('gv').textContent=mm(guess-G[k].y0,1);draw()}
+$('g').oninput=e=>set(+e.target.value);
+let drag=false;const at=e=>{const b=$('chart').getBoundingClientRect();set(G[k].y0+(H/2-(e.clientY-b.top))/(H/2-26)*R)};
+$('chart').onpointerdown=e=>{if(shown)return;drag=true;$('chart').setPointerCapture(e.pointerId);at(e)};
+$('chart').onpointermove=e=>{if(drag)at(e)};$('chart').onpointerup=$('chart').onpointercancel=()=>drag=false;
+$('next').onclick=()=>{const a=G[k];
+  if(!shown){shown=true;$('g').disabled=true;const u=Math.abs(guess-a.y1),m=Math.abs(a.model-a.y1);miss.push([u,m,Math.abs(a.y0-a.y1)]);
+    const d=a.y1-a.y0,inside=Math.abs(d)<=D.band;
+    $('say').textContent=`You missed by ${mm(u)}, the model by ${mm(m)}. The real change was ${mm(d,1)}, `+(inside?'small enough to be scan noise alone (grey band).':'more than scan noise usually explains (grey band).');
+    $('next').textContent=k<G.length-1?'Next person':'See your score';draw();size()}
+  else if(k<G.length-1){k++;round()}else finish()};
+function finish(){$('play').hidden=true;$('end').hidden=false;const s=[0,1,2].map(j=>miss.reduce((t,r)=>t+r[j],0)/miss.length);
+  const rows=[['You',s[0],'#1D5FA8'],['The model',s[1],'#0B6B66'],['Always guessing \u201cno change\u201d',s[2],'#8D9994']],top=Math.max(...s);
+  const c=x=>x.toFixed(3);
+  $('verdict').textContent=c(s[0])<c(s[1])?'You beat the model':c(s[0])===c(s[1])?'You tied with the model':'The model was closer, this time';
+  $('score').replaceChildren(...rows.flatMap(([n,v,col])=>{const a=document.createElement('span'),b=document.createElement('span'),i=document.createElement('i'),e=document.createElement('b');
+    a.textContent=n;i.style.cssText=`width:${v/top*100}%;background:${col}`;b.append(i);e.textContent=v.toFixed(3)+' mm';return[a,b,e]}));
+  const A=D.all;$('all65').textContent=`Ten people is few, so luck matters. Over all ${A.n}, the typical miss was ${A.none.toFixed(3)} mm for \u201cno change\u201d and ${A.model.toFixed(3)} mm for the model. The same model without any individual ageing missed by ${A.null.toFixed(3)} mm.`;size()}
+$('again').onclick=()=>{k=0;miss=[];round()};
+
+/* ---------- 2. the lines ---------- */
+let stage=0,mix=0,anim=0;
+const grp=l=>l[2]===l[3]?0:l[3]>l[2]?1:2, COL=['#8D9994','#0B6B66','#B7791F'];
+const val=(l,m)=>l[1]-m*D.offset*(l[3]-l[2]);
+const avg=(f,m)=>{const v=D.lines.filter(f).map(l=>val(l,m));return v.reduce((a,b)=>a+b,0)/v.length};
+const up=m=>Math.round(100*D.lines.filter(l=>val(l,m)>0).length/D.lines.length);
+const n=j=>D.lines.filter(l=>grp(l)===j).length;
+const T=[['Every line is one person',()=>`Each line runs from the first scan to the second. Cortex should get thinner at this age, so most lines should fall. Yet ${up(0)}% rise. The average change is ${mm(avg(()=>true,0),1)}.`,'Show who got an extra scan'],
+ ['Two groups, two stories',()=>`At follow-up, ${n(1)} people had an extra type of image, called T2w, that was missing the first time. The software uses it to redraw the brain\u2019s surface. Their cortex \u201cgrew\u201d by ${mm(avg(l=>grp(l)===1,0))}. With the same images at both visits, the average change was ${mm(avg(l=>grp(l)===0,0),1)}.`,'Remove its effect'],
+ ['The growth is gone',()=>`Subtracting the effect of the extra image (${mm(D.offset)}, estimated from these same people) brings the groups together. The average change is now ${mm(avg(()=>true,1),1)}. What is left is a small change buried in noise, which is why the forecast in step 1 is so hard.`,'Next: see it on the brain']];
+function fan(){
+  $('h2').textContent=T[stage][0];$('t2').textContent=T[stage][1]();$('act').textContent=T[stage][2];$('back').hidden=!stage;
+  $('key').innerHTML=stage?`<span style="--c:${COL[1]}">extra image only at follow-up (${n(1)})</span><span style="--c:${COL[0]}">same images both times (${n(0)})</span><span style="--c:${COL[2]}">extra image only at first (${n(2)})</span>`:'';
+  paint()}
+function paint(){const c=$('fan'),r=devicePixelRatio||1,W=c.clientWidth,h=W<600?320:400;if(!W)return;c.width=W*r;c.height=h*r;c.style.height=h+'px';
+  const g=c.getContext('2d');g.scale(r,r);g.font="13px 'IBM Plex Sans',system-ui,sans-serif";
+  const X=Math.max(...D.lines.map(l=>l[0])),Y=Math.max(...D.lines.flatMap(l=>[Math.abs(val(l,0)),Math.abs(val(l,1))]))*1.05;
+  const x=v=>50+v/X*(W-62),y=v=>(h-34)/2+4-v/Y*((h-34)/2-4);
+  g.textBaseline='middle';for(let v=-.4;v<=.41;v+=.2){if(Math.abs(v)>Y)continue;g.strokeStyle=Math.abs(v)<.01?'#56636B':'#E7EBE9';g.beginPath();g.moveTo(50,y(v));g.lineTo(W,y(v));g.stroke();
+    g.fillStyle='#56636B';g.textAlign='right';g.fillText(Math.abs(v)<.01?'0':(v>0?'+':'\u2212')+Math.abs(v).toFixed(1),44,y(v))}
+  g.textAlign='center';for(let v=1;v<=X;v++)g.fillText(v,x(v),h-24);g.textAlign='right';g.fillText('years between scans',W-4,h-8);g.textAlign='left';g.fillText('change, mm',4,8);
+  for(const j of[0,2,1])for(const l of D.lines){if(grp(l)!==j)continue;const v=val(l,mix);g.strokeStyle=g.fillStyle=stage?COL[j]:'#33434D';g.globalAlpha=stage?(j?.5:.55):.38;g.lineWidth=1.4;
+    g.beginPath();g.moveTo(x(0),y(0));g.lineTo(x(l[0]),y(v));g.stroke();g.globalAlpha=.85;g.beginPath();g.arc(x(l[0]),y(v),2.8,0,7);g.fill()}
+  g.globalAlpha=1}
+function slide(to){cancelAnimationFrame(anim);if(calm){mix=to;return paint()}const a=mix,t0=performance.now();(function f(t){const u=Math.min(1,Math.max(0,(t-t0)/1100)),e=u*u*(3-2*u);mix=a+(to-a)*e;paint();if(u<1)anim=requestAnimationFrame(f)})(t0)}
+$('act').onclick=()=>{if(stage===2)return go(3);stage++;fan();if(stage===2)slide(1);size()};
+$('back').onclick=()=>{stage=0;cancelAnimationFrame(anim);mix=0;fan();size()};
+
+/* ---------- 3. the brain ---------- */
+const NAME={bankssts:'banks of the superior temporal sulcus',caudalanteriorcingulate:'caudal anterior cingulate',caudalmiddlefrontal:'caudal middle frontal',inferiorparietal:'inferior parietal',inferiortemporal:'inferior temporal',isthmuscingulate:'isthmus cingulate',lateraloccipital:'lateral occipital',lateralorbitofrontal:'lateral orbitofrontal',medialorbitofrontal:'medial orbitofrontal',middletemporal:'middle temporal',parsopercularis:'pars opercularis',parsorbitalis:'pars orbitalis',parstriangularis:'pars triangularis',posteriorcingulate:'posterior cingulate',rostralanteriorcingulate:'rostral anterior cingulate',rostralmiddlefrontal:'rostral middle frontal',superiorfrontal:'superior frontal',superiorparietal:'superior parietal',superiortemporal:'superior temporal',frontalpole:'frontal pole',temporalpole:'temporal pole',transversetemporal:'transverse temporal'};
+const VIEW={left:[180,8],right:[0,8],top:[-90,89],front:[90,8],inner:[0,8]};
+const MAX=Math.max(...Object.values(D.regions).map(r=>r[0]));
+const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),PAPER=[.93,.94,.92],TEAL=[.02,.36,.35],AMB=[.66,.38,.03];
+const hue=v=>lerp(PAPER,v<0?AMB:TEAL,Math.pow(Math.min(1,Math.abs(v)/MAX),.85));
+const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join()})`;
+let gl,prog,buf={},V,L,map=0,az=180,elv=8,inner=false,hot=-1,ready=false,nt=0;
+const key=i=>{const h=i>=10242?'rh_':'lh_',nm=B.names[L[i]];return D.regions[h+nm]?h+nm:null};
+function init(){
+  const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const vs=B.v.map(s=>new Int16Array(u8(s).buffer)),fs=B.f.map(s=>new Uint16Array(u8(s).buffer)),ls=B.l.map(u8),nv=vs[0].length/3;
+  V=new Float32Array(nv*6);L=new Uint8Array(nv*2);const N=new Float32Array(nv*6),F=[];
+  vs.forEach((v,h)=>{for(let i=0;i<nv;i++){V[3*(i+h*nv)]=v[3*i]*B.scale+(h?1.5:-1.5);V[3*(i+h*nv)+1]=v[3*i+1]*B.scale+17;V[3*(i+h*nv)+2]=v[3*i+2]*B.scale-14}L.set(ls[h],h*nv);for(const q of fs[h])F.push(q+h*nv)});
+  for(let i=0;i<F.length;i+=3){const[a,b,c]=[F[i]*3,F[i+1]*3,F[i+2]*3],p=[0,1,2].map(j=>V[b+j]-V[a+j]),q=[0,1,2].map(j=>V[c+j]-V[a+j]),m=[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];for(const w of[a,b,c])for(let j=0;j<3;j++)N[w+j]+=m[j]}
+  /* point normals outwards, whatever the winding */
+  let o=0;for(let i=0;i<nv;i++)o+=N[3*i]*(V[3*i]+35)+N[3*i+1]*V[3*i+1]+N[3*i+2]*V[3*i+2];const sg=o<0?-1:1;
+  nt=F.length;const P=new Float32Array(nt*3),Q=new Float32Array(nt*3);buf.tri=new Uint32Array(nt/3);
+  for(let i=0;i<nt;i+=3){const t=[F[i],F[i+1],F[i+2]];buf.tri[i/3]=L[t[1]]===L[t[2]]?t[1]:t[0];t.forEach((w,j)=>{for(let d=0;d<3;d++){P[3*(i+j)+d]=V[3*w+d];Q[3*(i+j)+d]=N[3*w+d]*sg}})}
+  gl=$('brain').getContext('webgl',{antialias:true,alpha:true});if(!gl)return false;
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p,n,c;uniform mat3 r;uniform vec2 s;varying vec3 N,C;void main(){vec3 q=r*p;N=r*n;C=c;gl_Position=vec4(q.xy*s,-q.z/200.,1.);}'));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 N,C;void main(){vec3 n=normalize(N);float d=.52+.42*max(0.,dot(n,normalize(vec3(-.35,.55,1.))))+.12*max(0.,n.z);gl_FragColor=vec4(C*d,1.);}'));
+  gl.linkProgram(prog);gl.useProgram(prog);const put=(nm,data)=>{const b=gl.createBuffer(),a=gl.getAttribLocation(prog,nm);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);return b};
+  put('p',P);put('n',Q);buf.c=put('c',new Float32Array(nt*3));gl.enable(gl.DEPTH_TEST);return true}
+function tint(){const C=new Float32Array(nt*3),hk=hot<0?null:key(hot);
+  for(let i=0;i<nt/3;i++){const kk=key(buf.tri[i]);let c=kk?hue(D.regions[kk][map]):[.72,.74,.73];if(kk&&kk===hk)c=lerp(c,[1,.86,.45],.55);for(let j=0;j<3;j++)C.set(c,9*i+3*j)}
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf.c);gl.bufferSubData(gl.ARRAY_BUFFER,0,C)}
+function basis(){const a=az*Math.PI/180,e=elv*Math.PI/180,c=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],r=[-Math.sin(a),Math.cos(a),0];return[r,[c[1]*r[2]-c[2]*r[1],c[2]*r[0]-c[0]*r[2],c[0]*r[1]-c[1]*r[0]],c]}
+const zoom=()=>{const c=$('brain');return Math.min(c.clientWidth/200,c.clientHeight/182)};
+function render(){const c=$('brain'),r=devicePixelRatio||1,W=c.clientWidth,h=c.clientHeight;if(!W)return;if(c.width!==Math.round(W*r)||c.height!==Math.round(h*r)){c.width=Math.round(W*r);c.height=Math.round(h*r)}
+  gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const m=basis(),z=zoom();gl.uniformMatrix3fv(gl.getUniformLocation(prog,'r'),false,[m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]]);
+  gl.uniform2f(gl.getUniformLocation(prog,'s'),2*z/W,2*z/h);gl.drawArrays(gl.TRIANGLES,0,inner?nt/2:nt)}
+function tip(){const kk=hot<0?null:key(hot),t=$('tip');if(!kk){t.textContent=matchMedia('(hover:hover)').matches?'Point at a region':'Tap a region';return}
+  const v=D.regions[kk],nm=kk.slice(3);t.innerHTML=`<b>${NAME[nm]||nm}, ${kk[0]==='l'?'left':'right'}</b>extra scan ${mm(v[0],1)}<br>one year of ageing ${(v[1]<0?'\u2212':'+')+Math.abs(v[1]).toFixed(3)} mm`}
+function pick(e){const c=$('brain').getBoundingClientRect(),z=zoom(),m=basis(),mx=(e.clientX-c.left-c.width/2)/z,my=(c.height/2-(e.clientY-c.top))/z;let best=-1,d=-1e9;
+  for(let i=0,N=inner?10242:20484;i<N;i++){const p=[V[3*i],V[3*i+1],V[3*i+2]],x=p[0]*m[0][0]+p[1]*m[0][1]+p[2]*m[0][2]-mx;if(x>2.6||x<-2.6)continue;const y=p[0]*m[1][0]+p[1]*m[1][1]+p[2]*m[1][2]-my;if(x*x+y*y>7)continue;const q=p[0]*m[2][0]+p[1]*m[2][1]+p[2]*m[2][2]-.8*Math.hypot(x,y);if(q>d){d=q;best=i}}
+  if((best<0?null:key(best))!==(hot<0?null:key(hot))){hot=best;tint();render();tip()}}
+function legend(){const s=[];for(let i=0;i<=12;i++)s.push(css(hue(-.05+(MAX+.05)*i/12)));$('bar').style.background=`linear-gradient(90deg,${s})`;$('lo').textContent='thinner \u22120.05';$('hi').textContent=`thicker +${MAX.toFixed(2)} mm`}
+function brain(){if(!ready){if(!init()){$('tip').textContent='This browser cannot show the 3D brain. The figure below has the same values.';return}ready=true;tint();legend();tip()}render()}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{map=+b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(gl){tint();render()}});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(!gl)return;const[a,e]=VIEW[b.dataset.v],was=inner;inner=b.dataset.v==='inner';const a0=az,e0=elv,da=((a-a0+540)%360)-180,t0=performance.now();if(calm||inner||was){az=a;elv=e;return render()}
+  cancelAnimationFrame(anim);(function f(t){const u=Math.min(1,Math.max(0,(t-t0)/600)),q=u*u*(3-2*u);az=a0+da*q;elv=e0+(e-e0)*q;render();if(u<1)anim=requestAnimationFrame(f)})(t0)});
+let grab=null;const bc=$('brain');
+bc.onpointerdown=e=>{cancelAnimationFrame(anim);grab=[e.clientX,e.clientY,az,elv,0];bc.setPointerCapture(e.pointerId)};
+bc.onpointermove=e=>{if(!gl)return;if(grab){const dx=e.clientX-grab[0],dy=e.clientY-grab[1];grab[4]=Math.max(grab[4],Math.hypot(dx,dy));az=grab[2]-dx*.5;elv=Math.max(-89,Math.min(89,grab[3]+dy*.5));render()}else if(e.pointerType==='mouse')pick(e)};
+bc.onpointerup=e=>{const g=grab;grab=null;if(gl&&g&&g[4]<5)pick(e)};bc.onpointercancel=()=>grab=null;
+addEventListener('resize',()=>{if(step===1&&!$('play').hidden)draw();if(step===2)paint();if(step===3&&gl)render()});
+round();
+}
+</script>
+</body>
+</html>

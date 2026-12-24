@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Teenage Cortex That Grew: When One Extra Scan Looks Like Brain Development | Eray Mutlu</title>
+  <meta name="description" content="In an open brain-development dataset, teenagers' cortex seemed to thicken between visits. The cause was an extra scan type that changed the processing, not the brain.">
+  <meta property="og:title" content="The Teenage Cortex That Grew: When One Extra Scan Looks Like Brain Development">
+  <meta property="og:description" content="In an open brain-development dataset, teenagers' cortex seemed to thicken between visits. The cause was an extra scan type that changed the processing, not the brain.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/cortical-thickness-audit.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .viewer-frame { display: block; width: 100%; height: 640px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; margin: 1.25rem 0 0.75rem; }
+    .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; }
+    .project-body figure { margin: 1.75rem 0; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; margin: 1rem 0 0.5rem; }
+    .tbl th, .tbl td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: right; }
+    .tbl th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+    .tbl td:first-child, .tbl th:first-child { text-align: left; }
+    .tbl-wrap { overflow-x: auto; }
+    .stat-grid { display: grid; gap: 0 1rem; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#clinical">Clinical AI that can be checked</a></p>
+        <h1 class="page-title">The Teenage Cortex That Grew: When One Extra Scan Looks Like Brain Development</h1>
+        <p class="lead">I set out to test how well one brain scan can forecast how a teenager's cortex will thin. Instead, the cortex in this open dataset seemed to grow. The reason was an extra scan added partway through the study, which changed how the software draws the brain's surface.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/adolescent-thickness-forecast-audit" target="_blank" rel="noopener">Code on GitHub</a>
+          <a class="btn" href="#try">Try the forecast</a>
+          <a class="btn" href="#cause">What went wrong</a>
+          <a class="btn" href="#forecast">Forecast results</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>Reproducible Brain Charts, NKI-Rockland Sample: 135 young people scanned about 1 to 4 years apart, 121 rescanned within weeks</dd></div>
+          <div><dt>Methods</dt><dd>Mixed-effects models, scan-rescan reliability, forecasting on unseen people, noise-only baselines</dd></div>
+          <div><dt>Type</dt><dd>Independent project. Forecast rules fixed beforehand; the search for the cause came after</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body">
+        <h3 id="try">Can you beat the model?</h3>
+        <p>Forecast ten real teenagers yourself. Then look at everyone at once, and see what the extra scan did to the brain map. The game shows how hard this forecast is. It is not a working predictor.</p>
+        <iframe class="viewer-frame" id="explorer" src="/projects/cortical-thickness-audit/viewer/explorer.html" title="Interactive: forecast game, the extra-scan effect and a 3D brain" loading="lazy"></iframe>
+
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-value">+0.21 mm</div><div class="stat-label">apparent growth when only the follow-up had the extra scan (68 people)</div></div>
+          <div class="stat"><div class="stat-value">none</div><div class="stat-label">growth when both visits were processed the same way (65 people)</div></div>
+          <div class="stat"><div class="stat-value">68 of 68</div><div class="stat-label">brain regions measured thicker with the extra scan</div></div>
+          <div class="stat"><div class="stat-value">about 19&times;</div><div class="stat-label">the size of this effect next to one year of thinning (median region)</div></div>
+        </div>
+
+        <h3>Why</h3>
+        <p>The cortex, the brain's outer layer, normally gets thinner during the teenage years. If one scan could forecast how fast, doctors might spot unusual development early. Research groups are working on this.</p>
+        <p>A forecast is only as good as the measurement behind it. So I asked a simpler question first: how much of the change between two scans is real?</p>
+
+        <h3>The first sign of trouble</h3>
+        <p>In 135 young people, mean thickness rose by 0.09 mm between visits, when it should have fallen. Rescans a few weeks apart showed no such rise, and better image quality at follow-up explained only a small part of it.</p>
+        <p>The dataset does not give scan dates. But each file stores the scanner's calibration values, which change when the machine is serviced. That was enough to put the scans in order. Thickness had not drifted slowly. It had jumped.</p>
+
+        <h3 id="cause">The cause: a second type of scan</h3>
+        <p>The jump came when a second image type, called T2w, joined the scanning protocol. The processing software uses a T2w image whenever it finds one, to redraw the outer surface of the cortex. Sessions with and without it are therefore measured in two different ways.</p>
+        <figure>
+          <img src="/projects/cortical-thickness-audit/fig1_step.png" alt="Left: mean cortical thickness by estimated scan date, higher once T2w images are present. Right: change between two scans of the same person, near zero when T2w status is the same and about 0.2 mm when only one scan has a T2w image." loading="lazy">
+          <figcaption>Each point is one scan (a) or one person (b). Black dots are averages with 95% intervals. In b, the last group shows the scan with T2w minus the scan without. Two people who went from T2w to none are not shown; both dropped by about 0.2 mm. One person in the third group fell by about 0.3 mm despite the added T2w image. I kept them in and have not checked why.</figcaption>
+        </figure>
+        <p>Four checks point the same way:</p>
+        <ul>
+          <li><strong>Same person, weeks apart.</strong> In 6 people, only one of the two scans had a T2w image. That scan measured 0.23 mm thicker.</li>
+          <li><strong>Not the scanner.</strong> Some later scans had no T2w image. Comparing them separates the two: T2w adds 0.24 mm, and the later period adds nothing measurable.</li>
+          <li><strong>In the software's own log.</strong> For one person I opened both sets of files. The T2w step ran for the second visit only.</li>
+          <li><strong>Everywhere in the cortex.</strong> All 68 regions measured thicker with T2w.</li>
+        </ul>
+        <figure>
+          <img src="/projects/cortical-thickness-audit/fig2_regions.png" alt="Effect of a T2w image on measured thickness for 34 regions in each hemisphere, all positive, next to the much smaller change per year with age." loading="lazy" style="max-width:44rem">
+          <figcaption>The effect ranges from 0.02 to 0.46 mm, so one correction for the whole brain would not be enough. Amber marks show the change per year with age, averaged over both hemispheres.</figcaption>
+        </figure>
+        <p>It matters for anyone who studies change with this dataset, because the T2w image follows the visit number. Among all 2,249 processed sessions, it is present in 20% of first visits, but in 80% of first and 91% of second follow-ups.</p>
+
+        <h3 id="forecast">Can one scan forecast the change?</h3>
+        <p>Not in this sample. A noisy first scan creates an easy win: a region that looks too thick by chance will look thinner next time. A model can predict that without knowing anything about development. So each forecast also had to beat two models that correct for noise but contain no individual ageing.</p>
+        <p>None did, in any of the 68 regions, once the T2w effect was removed.</p>
+        <figure>
+          <img src="/projects/cortical-thickness-audit/fig3_forecast.png" alt="Reduction in forecast error compared with predicting the average change. The forecasts do no better than two models without individual ageing." loading="lazy">
+          <figcaption>Average over 68 regions with 95% intervals. The mixed model with individual ageing was slightly worse than the same model without it (&minus;0.8%, interval &minus;1.4 to &minus;0.3).</figcaption>
+        </figure>
+        <p>Scan noise alone explains about 59% of the error of simply predicting &ldquo;no change&rdquo; in a typical region.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Forecast</th><th>Fixed plan: beats &ldquo;no change&rdquo; and &ldquo;average change&rdquo;</th><th>Fixed plan: also beats noise-only models</th><th>After removing T2w: also beats noise-only models</th></tr></thead>
+            <tbody>
+              <tr><td>Baseline thickness</td><td>44 of 68 regions</td><td>3 of 68</td><td>0 of 68</td></tr>
+              <tr><td>Mixed model, individual ageing</td><td>5 of 68</td><td>0 of 68</td><td>0 of 68</td></tr>
+              <tr><td>Gradient boosting</td><td>19 of 68</td><td>0 of 68</td><td>0 of 68</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">A region counts only if the 95% interval of the improvement excludes zero. The last column was added after the cause was found. The first two describe data that still contain the T2w effect.</p>
+
+        <h3>What I take from it</h3>
+        <ul>
+          <li><strong>Rescans can miss the biggest error.</strong> Two scans weeks apart almost always share the same processing, so they looked reliable while the study's follow-ups were not comparable.</li>
+          <li><strong>&ldquo;Same pipeline&rdquo; is not the same as &ldquo;same processing&rdquo;.</strong> Software that adapts to the files it finds can treat two visits of one person differently.</li>
+          <li><strong>Check which images went in.</strong> For studies of change, use the same inputs at every visit. Newer versions of the software have an option to ignore T2w images.</li>
+        </ul>
+
+        <h3>What this is not</h3>
+        <ul>
+          <li><strong>Not a new effect.</strong> It was already known that T2w images shift thickness estimates. What I add is where it enters this dataset and what it does to a study of change.</li>
+          <li><strong>Not a fault in the T2w method.</strong> It may well give the better surface. The problem is mixing the two.</li>
+          <li><strong>Not proof that forecasting is impossible.</strong> This is one scanner and 135 people, of whom 65 have fully comparable visits. A weak individual signal could be missed.</li>
+          <li><strong>Not a test of the other studies in the collection.</strong> I checked only the NKI data.</li>
+          <li><strong>Not a reprocessing.</strong> I removed the effect statistically. Rerunning the software without T2w images would be the cleaner fix.</li>
+        </ul>
+
+        <div class="refs">
+          <p><strong>Data.</strong> Shafiei et al. (2025) <em>Neuron</em> <a href="https://doi.org/10.1016/j.neuron.2025.08.026" target="_blank" rel="noopener">doi:10.1016/j.neuron.2025.08.026</a>; Tobe et al. (2022) <em>Scientific Data</em> <a href="https://doi.org/10.1038/s41597-022-01329-y" target="_blank" rel="noopener">doi:10.1038/s41597-022-01329-y</a>.</p>
+          <p><strong>T2w and thickness.</strong> Baratz &amp; Assaf (2023) <em>bioRxiv</em> (preprint) <a href="https://doi.org/10.1101/2023.01.02.522457" target="_blank" rel="noopener">doi:10.1101/2023.01.02.522457</a>.</p>
+          <p><strong>Forecasting thickness.</strong> Moradimanesh et al. (2026) <a href="https://doi.org/10.34734/fzj-2026-03637" target="_blank" rel="noopener">doi:10.34734/fzj-2026-03637</a>; Seidel et al. (2026) <em>Biology of Sex Differences</em> <a href="https://doi.org/10.1186/s13293-026-00846-4" target="_blank" rel="noopener">doi:10.1186/s13293-026-00846-4</a>.</p>
+          <p><strong>Prediction or noise removal.</strong> The idea of testing one against the other follows Gong et al. (2024) <em>Imaging Neuroscience</em> <a href="https://doi.org/10.1162/imag_a_00215" target="_blank" rel="noopener">doi:10.1162/imag_a_00215</a>. Reliability of change in adults: Vidal-Pi&ntilde;eiro et al. (2025) <em>Imaging Neuroscience</em> <a href="https://doi.org/10.1162/imag_a_00547" target="_blank" rel="noopener">doi:10.1162/imag_a_00547</a>.</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><div class="dir">Back</div><div class="name">All projects</div></a>
+        <a class="next" href="/projects/ecg-sleep-staging.html"><div class="dir">Next</div><div class="name">Can One ECG Lead Tell When You Sleep, Even With Sleep Apnea?</div></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+  <script>
+    addEventListener('message', function (e) {
+      var f = document.getElementById('explorer');
+      if (e.source === f.contentWindow && e.data && e.data.explorer > 0) f.style.height = Math.min(1400, e.data.explorer + 2) + 'px';
+    });
+  </script>
+</body>
+</html>
