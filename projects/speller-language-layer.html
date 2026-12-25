@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Is a Language Model Worth in a Gaze Speller? A Simulation With a User Who Makes Mistakes | Eray Mutlu</title>
+  <meta name="description" content="A simulated gaze typist who makes mistakes, used to compare no prediction, an n-gram and a small language model in key presses saved, cost of wrong words and speed.">
+  <meta property="og:title" content="What Is a Language Model Worth in a Gaze Speller? A Simulation With a User Who Makes Mistakes">
+  <meta property="og:description" content="A simulated gaze typist who makes mistakes, used to compare no prediction, an n-gram and a small language model in key presses saved, cost of wrong words and speed.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mutlueray.github.io/projects/speller-language-layer.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .viewer-frame { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: #fff; margin: 1.25rem 0 0.75rem; }
+    .project-body figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.5rem; }
+    .project-body figure { margin: 1.75rem 0; }
+    .project-body figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; margin: 1rem 0 0.5rem; }
+    .tbl th, .tbl td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: right; }
+    .tbl th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+    .tbl td:first-child, .tbl th:first-child { text-align: left; }
+    .tbl-wrap { overflow-x: auto; }
+    .stat-grid { display: grid; gap: 0 1rem; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a href="/" class="wordmark">Eray Mutlu</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/research.html">Research</a>
+          <a href="/projects.html" aria-current="page">Projects</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/documents/Resume.pdf" class="nav-cv" target="_blank" rel="noopener">CV (PDF)</a>
+        </nav>
+        <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Main (mobile)">
+        <a href="/research.html">Research</a>
+        <a href="/projects.html" aria-current="page">Projects</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/documents/Resume.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="project-head">
+        <p class="crumbs"><a href="/projects.html">Projects</a> / <a href="/projects.html#wearable">Wearable and assistive neurotechnology</a></p>
+        <h1 class="page-title">What Is a Language Model Worth in a Gaze Speller? A Simulation With a User Who Makes Mistakes</h1>
+        <p class="lead">For simulated typists fitted to a man with ALS, a small language model saved 3.8 more key presses per 100 characters than a strong classic predictor. Showing it the partner&rsquo;s last sentence saved another 5.5. But if the user has to wait for its word lists on a laptop processor, the gain in speed is gone.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/MutluEray/speller-language-layer" target="_blank" rel="noopener">Code on GitHub</a>
+          <a class="btn" href="#watch">Watch it type</a>
+          <a class="btn" href="#results">Results</a>
+          <a class="btn" href="#limits">Limits</a>
+        </div>
+        <dl class="meta-row">
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Data</dt><dd>Turk Dialogues (692 test sentences from 140 dialogues), published typing statistics of two people with ALS</dd></div>
+          <div><dt>Methods</dt><dd>Simulated user with errors and corrections, 12-gram character model, Qwen2.5-0.5B, bootstrap over dialogues</dd></div>
+          <div><dt>Type</dt><dd>Independent project, pass rules fixed beforehand</dd></div>
+        </dl>
+      </div>
+
+      <div class="project-body">
+        <h3 id="watch">Watch it type</h3>
+        <p>The same typist, the same sentence, four versions of the keyboard. Follow the eyes across the keys, or click a row to switch versions. Each block is one press, so the shorter row wins.</p>
+        <iframe class="viewer-frame" style="height:880px" src="/projects/speller-language-layer/viewer/replay.html" title="Replay of a simulated gaze typist writing one sentence with four versions of the keyboard" loading="lazy"></iframe>
+
+        <h3>Why</h3>
+        <p>Typing with the eyes is slow: two people with ALS in published studies reached about 4 and 8 words per minute. Word suggestions should help, and in simulations they save around half of the key presses. Real use looks different: one of these two people, followed in daily life, saved far less. A model of a perfect user leaves out the mistakes he had to repair.</p>
+        <p>Most comparisons of language models assume a user who never errs. This project asks what is left of the advantage when the user does.</p>
+
+        <h3>How it works</h3>
+        <ul>
+          <li><strong>A typist who makes mistakes.</strong> The simulated user hits neighbouring keys, overlooks suggestions, takes wrong ones, changes their mind and repairs every error. Each repair costs presses.</li>
+          <li><strong>Fitted to a real person.</strong> 85 versions of this user were kept because they use letters, suggestions and delete keys in the same proportions as the man in the published study (the &ldquo;field typist&rdquo;). A second set matches another person with ALS in a scripted lab task (the &ldquo;lab typist&rdquo;).</li>
+          <li><strong>A strong baseline.</strong> The language model competes with a published 12-gram, a classic predictor that counts letter sequences in large text collections. In my setup it saved 62.0% of presses on a public test set, close to the published 61.0%.</li>
+          <li><strong>A model that fits on a laptop.</strong> Qwen2.5-0.5B, used as released, offers five words before every press. Its speed was measured on an Apple M2 processor.</li>
+        </ul>
+
+        <h3 id="results">Results</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-value">+3.8</div><div class="stat-label">presses saved per 100 characters over the n-gram (95% CI 3.0 to 4.8)</div></div>
+          <div class="stat"><div class="stat-value">+5.5</div><div class="stat-label">more when the model sees the partner&rsquo;s last sentence (4.8 to 6.1)</div></div>
+          <div class="stat"><div class="stat-value">117 ms</div><div class="stat-label">per word list on a laptop processor; 88 ms is needed just to match the n-gram&rsquo;s speed</div></div>
+          <div class="stat"><div class="stat-value">3.6</div><div class="stat-label">presses lost for each wrong word taken</div></div>
+        </div>
+
+        <h3>Knowing what the partner said helped more than the better model</h3>
+        <p>Replacing the n-gram with the language model saved 3.8 presses per 100 characters. Adding the partner&rsquo;s last sentence saved 5.5 on top, 9.3 in total. The n-gram did not get that sentence, so the 9.3 is the value of the model and the context together.</p>
+        <figure>
+          <img src="/projects/speller-language-layer/fig1_presses_saved.png" alt="Left: presses saved per 100 characters without prediction, with an n-gram, with a language model and with a language model that sees the partner's sentence, for three kinds of simulated typist. Right: gain over the n-gram with 95% intervals." loading="lazy">
+          <figcaption>Below zero, typing takes more presses than the text has characters. The bar of 3 presses was set before any result. The first result clears it narrowly, and for the lab typist it does not clear it with confidence.</figcaption>
+        </figure>
+
+        <h3>Every sentence, one by one</h3>
+        <p>An average hides a lot. Each dot below is one test sentence. Above the line, the language model needs fewer presses than the n-gram. Hover over a dot to see which words made the difference.</p>
+        <iframe class="viewer-frame" style="height:640px" src="/projects/speller-language-layer/viewer/sentences.html" title="Interactive map of all test sentences, with the presses needed for each word" loading="lazy"></iframe>
+
+        <h3>Fewer presses did not mean faster typing</h3>
+        <p>If the user waits for each list, the field typist becomes 1.6% slower with the language model and the slower lab typist 2.0% faster. Preparing the list while the eyes rest on a key would make both about 4.5% faster, just short of the 5% I had set as useful.</p>
+        <p>Whether the model pays off depends on two things: how long a press takes and how long the list takes. Drag the point to try other computers and other typists.</p>
+        <iframe class="viewer-frame" style="height:530px" src="/projects/speller-language-layer/viewer/speed-map.html" title="Interactive map of typing speed by time per press and time per word list" loading="lazy"></iframe>
+
+        <h3>What a wrong word costs</h3>
+        <p>A wrong word costs about four presses with either predictor. Up to 15% wrong words, suggestions still save presses. At 25%, typing takes more presses than the text has characters, though still far fewer than with no suggestions at all.</p>
+
+        <h3>Where the language model helps, and where it does not</h3>
+        <p>The gain is largest on less common words. On short words the two are level, and on the first word of a turn, where there is no text to go on, the n-gram may even be slightly better.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Part of the text</th><th>Extra presses saved per 100 characters</th><th>95% CI</th></tr></thead>
+            <tbody>
+              <tr><td>Words outside the 5,000 most common</td><td>+12.7</td><td>+8.6 to +17.0</td></tr>
+              <tr><td>Quarter of sentences the model finds least likely</td><td>+2.5</td><td>+0.8 to +4.3</td></tr>
+              <tr><td>Words of three letters or fewer</td><td>+0.5</td><td>&minus;0.5 to +1.4</td></tr>
+              <tr><td>First word of a turn</td><td>&minus;1.5</td><td>&minus;2.9 to +0.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Checked against rules set beforehand</h3>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Question and rule</th><th>Result</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td>Saves at least 3 more presses per 100 characters than the n-gram, for at least 80% of user versions</td><td>3.8 (3.01 to 4.77), 81%</td><td>Met, narrowly</td></tr>
+              <tr><td>The same for the lab typist</td><td>3.5 (2.8 to 4.4), 65%</td><td>Unresolved</td></tr>
+              <tr><td>At least 5% faster when the user waits for each list</td><td>&minus;1.6% and +2.0%</td><td>Not met</td></tr>
+              <tr><td>Still beats no prediction with 25% wrong words</td><td>Yes, even at 50%</td><td>Met</td></tr>
+              <tr><td>Worse than the n-gram in any of the four parts of the text</td><td>In none, clearly</td><td>None found</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The user model and the word search were adjusted during the work, always before the results they affect. Each change is listed in the repository.</p>
+
+        <h3 id="limits">What this is not</h3>
+        <ul>
+          <li><strong>Not a test with people.</strong> No one typed anything. The simulated typist matches how one man divided his key presses, but saves more than he did (on average +0.09 presses per character against his &minus;0.14).</li>
+          <li><strong>Not messages by people with ALS.</strong> The sentences are English, crowdsourced everyday dialogues of up to ten words per turn.</li>
+          <li><strong>Not the limit of what language models can do.</strong> One small model, no fine-tuning, single words only. Whole-sentence suggestions and larger models may do better.</li>
+          <li><strong>Not a speed result for the partner&rsquo;s sentence.</strong> Only presses were compared. A longer context also takes longer to read, and that time was not measured.</li>
+          <li><strong>Not a new idea.</strong> Others have compared language models with n-grams, simulated typists who err, and used the partner&rsquo;s words. I found no earlier study that puts them together for a gaze typist.</li>
+        </ul>
+
+        <div class="refs">
+          <p><strong>Typing statistics.</strong> Cai et al. (2023) <a href="https://doi.org/10.1145/3544549.3573870" target="_blank" rel="noopener">doi:10.1145/3544549.3573870</a>; Cai et al. (2024) <em>Nature Communications</em> <a href="https://doi.org/10.1038/s41467-024-53873-3" target="_blank" rel="noopener">doi:10.1038/s41467-024-53873-3</a>.</p>
+          <p><strong>Closest earlier work.</strong> Gaines and Vertanen (2025) <a href="https://doi.org/10.18653/v1/2025.findings-emnlp.826" target="_blank" rel="noopener">doi:10.18653/v1/2025.findings-emnlp.826</a>; Yang and Kristensson (2023) <a href="https://doi.org/10.1145/3604260" target="_blank" rel="noopener">doi:10.1145/3604260</a>; Vertanen (2017) on <a href="https://www.keithv.com/pub/aacdialogue/VertanenDialogueAAC.pdf" target="_blank" rel="noopener">the partner&rsquo;s words</a>.</p>
+          <p><strong>Data and models.</strong> <a href="https://aactext.org/turk/" target="_blank" rel="noopener">Turk Dialogues</a> and <a href="https://aactext.org/comm2/" target="_blank" rel="noopener">COMM2</a> (CC BY 4.0); 12-gram model <a href="https://doi.org/10.5281/zenodo.24262537" target="_blank" rel="noopener">doi:10.5281/zenodo.24262537</a> (CC BY 4.0); <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B" target="_blank" rel="noopener">Qwen2.5-0.5B</a> (Apache 2.0).</p>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        <a href="/projects.html"><div class="dir">Back</div><div class="name">All projects</div></a>
+        <a class="next" href="/projects/wearable-electrode-placement.html"><div class="dir">Next</div><div class="name">Can Physics Tell You Where to Put a Wearable EEG Electrode?</div></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap cols">
+      <p style="margin:0">&copy; 2026 Eray Mutlu &nbsp;/&nbsp; Bursa, Türkiye</p>
+      <nav aria-label="Profiles">
+        <a href="mailto:eraymutlu00@hotmail.com">Email</a>
+        <a href="https://scholar.google.com/citations?user=A43iN0MAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://github.com/MutluEray" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/eray-mutlu/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+  <script>
+    // fit each viewer to its content, on phones too
+    document.querySelectorAll('.viewer-frame').forEach(function (f) {
+      function fit() {
+        try {
+          var app = f.contentDocument.querySelector('.app');
+          new ResizeObserver(function () { f.style.height = app.offsetHeight + 4 + 'px'; }).observe(app);
+        } catch (e) {}
+      }
+      f.addEventListener('load', fit);
+    });
+  </script>
+</body>
+</html>

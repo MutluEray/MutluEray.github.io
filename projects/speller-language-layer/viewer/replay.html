@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch one sentence being typed four ways | Eray Mutlu</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--ink:#15232D;--ink2:#33434D;--muted:#56636B;--rule:#D9DFDC;--accent:#0B6B66;--wash:#EAF4F2;--none:#b45309;--ngram:#6b6b6b;--lm:#0f766e;--partner:#4338ca;--miss:#dc2626;--fix:#f59e0b;--let:#b8c4c9;--sug:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink2);font:15px/1.5 'IBM Plex Sans',system-ui,-apple-system,sans-serif}
+.app{padding:14px 16px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spacer{flex:1}
+button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #AEB9B5;border-radius:6px;min-height:36px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+input[type=range]{accent-color:var(--accent)}
+.talk{display:grid;gap:8px;margin:12px 0 10px}
+.bub{max-width:80%;padding:8px 14px;border-radius:14px;font-size:16px;line-height:1.4;color:var(--ink)}
+.them{background:#EEF1F0;border-bottom-left-radius:4px;justify-self:start}
+.me{background:var(--wash);border:1px solid #BFDAD6;border-bottom-right-radius:4px;justify-self:end;min-height:42px;min-width:55%}
+.bub small{display:block;font-size:12px;color:var(--muted)}
+.me .bad{color:var(--miss);text-decoration:underline wavy;text-underline-offset:3px}
+.me .todo{color:#9AA6AB}
+.me i{display:inline-block;width:2px;height:1.05em;background:var(--accent);vertical-align:-.15em;margin:0 1px}
+#stage{position:relative;background:#F5F7F6;border:1px solid var(--rule);border-radius:10px;padding:10px}
+.slots,.keys{display:grid;gap:5px;margin-bottom:5px}
+.slots{grid-template-columns:repeat(5,1fr);margin-bottom:9px}
+.k{display:flex;align-items:center;justify-content:center;height:38px;background:#fff;border:1px solid #CBD4D1;border-radius:6px;font-size:16px;color:var(--ink);overflow:hidden;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.slots .k{height:42px;font-size:15px;border-color:#9CC7C2}
+.slots .k.want{border:2px solid var(--sug);font-weight:600}
+.k.fn{font-size:13px;color:var(--muted)}
+.k.hit{background:var(--ink);color:#fff}.k.sugg{background:var(--sug);color:#fff}.k.fix{background:var(--fix);color:#15232D}.k.miss{background:var(--miss);color:#fff}
+#gaze{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px;pointer-events:none;will-change:transform}
+#trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tracks{margin-top:14px;display:grid;gap:6px}
+.tr{display:grid;grid-template-columns:170px 1fr 92px;gap:12px;align-items:center;width:100%;text-align:left;border-color:transparent;padding:5px 8px;min-height:44px}
+.tr[aria-pressed=true]{background:var(--wash);border-color:#8FC1BB;color:var(--ink)}
+.tr b{font-weight:500;font-size:14px;color:var(--c)}
+.tr canvas{width:100%;height:24px;display:block}
+.tr span{font-size:13px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.tr span strong{font-size:17px;color:var(--ink);font-weight:500}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:10px;height:14px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+#t{width:100%;margin:10px 0 0;height:22px}
+@media(max-width:620px){.tr{grid-template-columns:1fr 78px}.tr canvas{grid-column:1/-1;grid-row:2}.k{height:34px;font-size:14px}.slots .k{font-size:12px}.k.fn{font-size:9.5px}.slots,.keys{gap:3px}#stage{padding:6px}}
+</style>
+</head>
+<body><div class="app">
+<div class="row"><div class="row" id="clips" role="group" aria-label="Choose a sentence"></div><span class="spacer"></span>
+<button id="play" aria-pressed="false">Play</button><button id="speed" title="Playback speed">4× speed</button></div>
+<div class="talk"><div class="bub them"><small>Conversation partner</small><span id="partner"></span></div><div class="bub me"><small id="who"></small><span id="text"></span></div></div>
+<div id="stage"><div class="slots" id="slots"></div><div id="kb"></div><canvas id="trail" aria-hidden="true"></canvas>
+<svg id="gaze" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12" fill="rgba(11,107,102,.16)"/><circle cx="17" cy="17" r="3.5" fill="#0B6B66"/><circle id="ring" cx="17" cy="17" r="14" fill="none" stroke="#0B6B66" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 17 17)"/></svg></div>
+<input type="range" id="t" min="0" max="1000" value="0" aria-label="Position in the run">
+<div class="tracks" id="tracks" role="group" aria-label="Choose which version to watch"></div>
+<div class="key"><span><i style="background:var(--let)"></i>letter</span><span><i style="background:var(--sug)"></i>suggestion taken</span><span><i style="background:var(--miss)"></i>wrong key or word</span><span><i style="background:var(--fix)"></i>delete</span><span>One block is one press. Click a row to watch it.</span></div>
+<p class="small" id="note"></p>
+</div>
+<script src="data.js"></script>
+<script>
+(()=>{
+const D=window.D26,$=i=>document.getElementById(i);
+if(!D){document.body.textContent="data.js is missing next to this page.";return}
+const ARMS=[["none","No prediction","--none"],["ngram","N-gram","--ngram"],["lm","Language model","--lm"],["lm_partner","Language model + partner","--partner"]];
+const LABEL={typical:"Typical sentence",good:"It helps more",weak:"It helps less",bad:"Among the worst"};
+const ROWS=["1234567890","qwertyuiop","asdfghjkl'","zxcvbnm"],STEP=1.74,DWELL=.5,css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let clip=0,arm="lm_partner",time=0,on=false,rate=4,last=0,shown="";
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const el={},kb=$("kb");
+ROWS.forEach((r,n)=>{const d=document.createElement("div");d.className="keys";const list=[...r];
+ d.style.gridTemplateColumns=n==3?"repeat(7,1fr) 1.5fr 1.5fr":"repeat(10,1fr)";
+ list.forEach(c=>d.append(key(c,c)));
+ if(n==3)d.append(key("D","delete",1),key("W","delete word",1));kb.append(d)});
+{const d=document.createElement("div");d.className="keys";d.style.gridTemplateColumns="4fr 1fr";d.append(key(" ","space",1),key("\n","speak",1));kb.append(d)}
+function key(id,label,fn){const k=document.createElement("div");k.className="k"+(fn?" fn":"");k.textContent=label;el[id]=k;return k}
+for(let i=0;i<5;i++)$("slots").append(key("s"+i,""));
+D.clips.forEach((c,i)=>{const b=document.createElement("button");b.textContent=LABEL[c.label];b.onclick=()=>{clip=i;time=0;setOn(!calm);pick()};$("clips").append(b)});
+ARMS.forEach(([a,name,c])=>{const b=document.createElement("button");b.className="tr";b.style.setProperty("--c",`var(${c})`);b.innerHTML=`<b>${name}</b><canvas></canvas><span></span>`;b.onclick=()=>{arm=a;pick()};b.dataset.a=a;$("tracks").append(b)});
+const run=a=>D.clips[clip].runs[a],longest=()=>Math.max(...ARMS.map(([a])=>run(a).length));
+const target=e=>{if(!e)return el[" "];
+ if(e[0]=="S"){const j=e[4].indexOf(e[1]);return el["s"+(j<0?0:j)]}
+ if(e[2]||e[0]=="L")return el[e[1]]||el[" "];return el[e[0]]};
+const cls=e=>e[2]?"miss":e[0]=="S"?"sugg":e[0]=="L"?"hit":"fix";
+const col=e=>css(e[2]?"--miss":e[0]=="S"?"--sug":e[0]=="L"?"--let":"--fix");
+function centre(k){const s=$("stage").getBoundingClientRect(),b=k.getBoundingClientRect();return[b.left-s.left+b.width/2,b.top-s.top+b.height/2]}
+function pick(){[...$("clips").children].forEach((b,i)=>b.setAttribute("aria-pressed",i==clip));
+ [...$("tracks").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.a==arm));
+ $("partner").textContent=D.clips[clip].partner;$("who").textContent="Simulated typist, "+ARMS.find(a=>a[0]==arm)[1].toLowerCase();shown="";draw()}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function draw(){
+ const r=run(arm),at=time/STEP,n=Math.min(Math.floor(at),r.length),part=at-Math.floor(at),busy=n<r.length,e=busy?r[n]:null,prev=n?r[n-1]:null;
+ const goal=D.clips[clip].text,typed=prev?prev[3]:"";
+ const tag=[clip,arm,n].join();
+ if(tag!=shown){shown=tag;
+  let ok=0;while(ok<typed.length&&(goal+" ")[ok]==typed[ok])ok++;
+  $("text").innerHTML=esc(typed.slice(0,ok))+(typed.length>ok?`<span class="bad">${esc(typed.slice(ok))}</span>`:"")+(busy?"<i></i>":"")+`<span class="todo">${esc(goal.slice(ok))}</span>`;
+  const list=e?e[4]:[],start=goal.slice(0,ok).lastIndexOf(" ")+1,word=goal.slice(start).split(" ")[0];
+  for(let i=0;i<5;i++){el["s"+i].textContent=list[i]||"";el["s"+i].classList.toggle("want",!!list[i]&&list[i]==word)}
+  trail(r,n)}
+ Object.values(el).forEach(k=>k.classList.remove("hit","sugg","fix","miss"));
+ const move=1-DWELL/STEP,go=Math.min(1,part/move),ease=go<.5?2*go*go:1-2*(1-go)**2;
+ // eyes jump, then rest: most of the time is spent looking for the next key
+ const a=centre(target(prev)),b=centre(target(e||prev)),jump=Math.max(0,Math.min(1,(ease-.55)/.45));
+ $("gaze").style.transform=`translate(${a[0]+(b[0]-a[0])*jump}px,${a[1]+(b[1]-a[1])*jump}px)`;
+ const d=Math.max(0,(part-move)/(1-move));$("ring").style.strokeDashoffset=busy?88*(1-d):88;
+ if(prev&&part<.3&&prev[0]!="S")target(prev).classList.add(cls(prev));
+ if(e&&d>.55)target(e).classList.add(cls(e));
+ [...$("tracks").children].forEach(b=>strip(b,at));
+ if(document.activeElement!=$("t")||on)$("t").value=1000*at/longest();
+}
+function strip(b,at){const r=run(b.dataset.a),c=b.querySelector("canvas"),w=c.clientWidth,h=c.clientHeight,q=devicePixelRatio||1;
+ if(c.width!=Math.round(w*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}
+ const g=c.getContext("2d"),x=w/longest(),n=Math.min(Math.floor(at),r.length);g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);
+ r.forEach((e,i)=>{g.globalAlpha=i<n?1:.16;g.fillStyle=col(e);const tall=e[0]=="L"&&!e[2]?.62:1;g.fillRect(i*x+.5,h*(1-tall),Math.max(1,x-1),h*tall)});
+ g.globalAlpha=1;if(n<r.length){g.fillStyle=css("--ink");g.fillRect(n*x-1,0,2,h)}
+ b.querySelector("span").innerHTML=`<strong>${n}</strong> of ${r.length}`}
+function trail(r,n){const c=$("trail"),q=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*q;c.height=h*q;const g=c.getContext("2d");g.scale(q,q);g.lineWidth=1.5;g.strokeStyle=css("--accent");
+ for(let i=Math.max(1,n-5);i<n;i++){const a=centre(target(r[i-1])),b=centre(target(r[i]));g.globalAlpha=.08+.09*(i-n+6);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}}
+function setOn(v){on=v;$("play").setAttribute("aria-pressed",v);$("play").textContent=v?"Pause":time>=longest()*STEP?"Replay":"Play";last=performance.now();if(v)requestAnimationFrame(tick)}
+function tick(now){if(!on)return;time+=Math.min(.1,(now-last)/1000)*rate;last=now;if(time>=longest()*STEP){time=longest()*STEP;draw();setOn(false);return}draw();requestAnimationFrame(tick)}
+$("play").onclick=()=>{if(!on&&time>=longest()*STEP)time=0;setOn(!on)};
+$("speed").onclick=()=>{rate=rate==4?10:rate==10?1:4;$("speed").textContent=rate==1?"Real time":rate+"× speed"};
+$("t").oninput=()=>{time=$("t").value/1000*longest()*STEP;setOn(false);draw()};
+addEventListener("resize",()=>{shown="";draw()});
+$("note").textContent=`Real output of the simulation, press by press, with the word lists each model offered. The typist is the one of ${D.numbers.typists} closest to the average. The four sentences were picked by rank, not by eye: middle, upper quarter, lower quarter and bottom 5% by presses saved with the partner's sentence. Every press takes 1.74 s, the pace of the real typist; time to make the word lists is left out. The path of the eyes between keys is drawn in.`;
+pick();
+if(!calm)new IntersectionObserver((v,o)=>{if(v[0].isIntersecting){o.disconnect();if(!time)setOn(true)}},{threshold:.4}).observe($("stage"));
+window.__seek=(s,c,a)=>{clip=c??clip;arm=a??arm;time=s;setOn(false);pick()};
+})();
+</script></body></html>

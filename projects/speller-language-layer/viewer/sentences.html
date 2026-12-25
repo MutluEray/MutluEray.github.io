@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Every test sentence | Eray Mutlu</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--ink:#15232D;--ink2:#33434D;--muted:#56636B;--rule:#D9DFDC;--accent:#0B6B66;--wash:#EAF4F2;--none:#b45309;--ngram:#6b6b6b;--lm:#0f766e;--partner:#4338ca;--miss:#dc2626;--fix:#f59e0b;--let:#b8c4c9;--sug:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink2);font:15px/1.5 'IBM Plex Sans',system-ui,-apple-system,sans-serif}
+.app{padding:14px 16px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spacer{flex:1}
+button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #AEB9B5;border-radius:6px;min-height:36px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+input[type=range]{accent-color:var(--accent)}
+.main{display:grid;gap:18px;margin-top:12px}
+@media(min-width:760px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#map{display:block;width:100%;aspect-ratio:1/1;cursor:crosshair;touch-action:manipulation}
+input[type=search]{font:inherit;font-size:14px;padding:6px 10px;border:1px solid #AEB9B5;border-radius:6px;min-height:36px;width:190px}
+.said{font-size:14px;color:var(--muted);margin:0 0 4px}.sent{font-size:19px;line-height:1.35;color:var(--ink);margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);text-align:right;padding:3px 4px;vertical-align:bottom}th:first-child,td:first-child{text-align:left}
+td{padding:3px 4px;text-align:right;border-top:1px solid var(--rule);color:var(--ink)}
+td.w{font-size:15px}td div{height:18px;border-radius:3px;background:var(--b);display:flex;align-items:center;justify-content:flex-end;padding:0 5px;margin-left:auto;min-width:32px}
+tfoot td{font-weight:500;border-top:2px solid var(--rule)}
+#sum{margin:0;font-size:15px;color:var(--ink)}
+</style>
+</head>
+<body><div class="app">
+<div class="row"><div class="row" id="arms" role="group" aria-label="Compare the n-gram with"></div><span class="spacer"></span><input type="search" id="find" placeholder="Find a word" aria-label="Find sentences with a word"><button id="any">Random sentence</button></div>
+<div class="main"><div><canvas id="map" role="img" tabindex="0" aria-label="One dot per test sentence: presses saved with the n-gram against presses saved with the language model. Use the arrow keys to step through the sentences."></canvas></div>
+<div aria-live="polite"><p id="sum"></p><hr style="border:0;border-top:1px solid var(--rule);margin:12px 0"><p class="said" id="said"></p><p class="sent" id="sent"></p><table><thead><tr><th>Word</th><th>No prediction</th><th>N-gram</th><th>Language model</th><th>+ partner</th></tr></thead><tbody id="body"></tbody><tfoot id="foot"></tfoot></table>
+<p class="small">Presses needed for each word, with the space after it. Green: fewer presses than letters. Orange: more.</p></div></div>
+<p class="small" id="note"></p></div>
+<script src="data.js"></script>
+<script>
+(()=>{
+const D=window.D26,$=i=>document.getElementById(i);if(!D){document.body.textContent="data.js is missing next to this page.";return}
+const S=D.sentences.map(s=>({...s,words:s.t.split(" "),save:s.w.map(a=>100*(1-a.reduce((x,y)=>x+y,0)/s.t.length))}));
+const ARMS=[[2,"Language model","#0f766e"],[3,"Language model + partner","#4338ca"]];
+let arm=1,cur=0,query="",box;
+ARMS.forEach(([,n],i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{arm=i;draw()};$("arms").append(b)});
+const all=S.flatMap(s=>s.save.slice(1)),lo=Math.floor(Math.min(...all)/20)*20,hi=Math.ceil(Math.max(...all)/20)*20;
+const hit=s=>!query||s.words.some(w=>w.startsWith(query));
+function draw(){const c=$("map"),q=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*q;c.height=h*q;const g=c.getContext("2d");g.scale(q,q);
+ const L=52,B=46,T=12,R=10,X=v=>L+(v-lo)/(hi-lo)*(w-L-R),Y=v=>h-B-(v-lo)/(hi-lo)*(h-B-T);box={X,Y};
+ g.font="12px 'IBM Plex Sans',system-ui,sans-serif";g.fillStyle="#F1F7F6";g.beginPath();g.moveTo(X(lo),Y(lo));g.lineTo(X(lo),Y(hi));g.lineTo(X(hi),Y(hi));g.fill();
+ g.strokeStyle="#E3E8E6";g.fillStyle="#56636B";const step=hi-lo>160?40:20;
+ for(let v=lo;v<=hi;v+=step){g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),h-B);g.moveTo(L,Y(v));g.lineTo(w-R,Y(v));g.stroke();g.textAlign="center";g.fillText(v,X(v),h-B+16);g.textAlign="right";g.fillText(v,L-6,Y(v)+4)}
+ g.strokeStyle="#15232D";g.lineWidth=1;g.beginPath();g.moveTo(X(lo),Y(lo));g.lineTo(X(hi),Y(hi));g.stroke();
+ const[k,name,col]=ARMS[arm];g.fillStyle=col;
+ S.forEach(s=>{g.globalAlpha=hit(s)?.42:.05;g.beginPath();g.arc(X(s.save[1]),Y(s.save[k]),3.6,0,7);g.fill()});g.globalAlpha=1;
+ const s=S[cur];g.strokeStyle="#15232D";g.lineWidth=2;g.fillStyle="#F59E0B";g.beginPath();g.arc(X(s.save[1]),Y(s.save[k]),6.5,0,7);g.fill();g.stroke();
+ g.fillStyle="#33434D";g.textAlign="left";g.fillText("saves more than the n-gram",L+8,T+16);g.textAlign="right";g.fillText("saves less",w-R-8,h-B-10);
+ g.textAlign="center";g.fillText("Presses saved per 100 characters, n-gram",(L+w-R)/2,h-8);g.save();g.translate(13,(T+h-B)/2);g.rotate(-Math.PI/2);g.fillText("… "+name.toLowerCase(),0,0);g.restore();
+ [...$("arms").children].forEach((b,i)=>b.setAttribute("aria-pressed",i==arm));
+ const set=S.filter(hit),up=set.filter(s=>s.save[k]>s.save[1]+1e-9).length,down=set.filter(s=>s.save[k]<s.save[1]-1e-9).length;
+ $("sum").textContent=set.length?`${query?`Among ${set.length} sentences with “${query}…”`:`Across ${set.length} sentences`}, this version needs fewer presses than the n-gram in ${Math.round(100*up/set.length)}% and more in ${Math.round(100*down/set.length)}%.`:"No sentence has this word.";
+ show()}
+function show(){const s=S[cur];$("said").textContent=s.p?`Partner: ${s.p}`:"First turn, nothing said before";$("sent").textContent=s.t;
+ const cell=(v,n)=>{const r=Math.min(1.6,v/n),a=Math.min(.95,.1+.5*r);return`<td><div style="--b:${r<=1?`rgba(15,118,110,${(.12+.3*(1-r)).toFixed(2)})`:`rgba(180,83,9,${(.15+.6*(r-1)).toFixed(2)})`}">${v.toFixed(1)}</div></td>`};
+ $("body").innerHTML=s.words.map((w,i)=>`<tr><td class="w">${w}</td>${s.w.map(a=>cell(a[i],w.length+1)).join("")}</tr>`).join("");
+ $("foot").innerHTML=`<tr><td>All</td>${s.w.map(a=>`<td>${a.reduce((x,y)=>x+y,0).toFixed(1)}</td>`).join("")}</tr>`}
+function near(e){const r=$("map").getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=ARMS[arm][0];let b=-1,d=400;S.forEach((s,i)=>{if(!hit(s))return;const t=(box.X(s.save[1])-x)**2+(box.Y(s.save[k])-y)**2;if(t<d){d=t;b=i}});return b}
+let held=false;
+$("map").onpointermove=e=>{if(held||e.pointerType=="touch")return;const i=near(e);if(i>=0&&i!=cur){cur=i;draw()}};
+$("map").onclick=e=>{const i=near(e);if(i>=0){held=!(held&&i==cur);cur=i;draw()}else held=false};
+$("map").onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();cur=(cur+d+S.length)%S.length;draw()}};
+$("any").onclick=()=>{const p=S.map((s,i)=>i).filter(i=>hit(S[i]));if(p.length){cur=p[Math.floor(Math.random()*p.length)];held=true;draw()}};
+$("find").oninput=()=>{query=$("find").value.trim().toLowerCase();const i=S.findIndex(hit);if(query&&i>=0)cur=i;draw()};
+$("note").textContent=`${S.length} test sentences, each averaged over ${D.numbers.typists} simulated typists. Hover to look, click to hold. Text: Turk Dialogues, CC BY 4.0.`;
+{const k=3,m=S.map((s,i)=>[s.save[k]-s.save[1],i]).filter(x=>S[x[1]].p&&S[x[1]].words.length>5).sort((a,b)=>a[0]-b[0]);if(m.length)cur=m[Math.floor(.75*m.length)][1]}
+addEventListener("resize",draw);draw();
+})();
+</script></body></html>

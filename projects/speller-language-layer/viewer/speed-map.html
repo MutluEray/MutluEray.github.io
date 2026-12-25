@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When is a language model faster? | Eray Mutlu</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--ink:#15232D;--ink2:#33434D;--muted:#56636B;--rule:#D9DFDC;--accent:#0B6B66;--wash:#EAF4F2;--none:#b45309;--ngram:#6b6b6b;--lm:#0f766e;--partner:#4338ca;--miss:#dc2626;--fix:#f59e0b;--let:#b8c4c9;--sug:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink2);font:15px/1.5 'IBM Plex Sans',system-ui,-apple-system,sans-serif}
+.app{padding:14px 16px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spacer{flex:1}
+button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #AEB9B5;border-radius:6px;min-height:36px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+input[type=range]{accent-color:var(--accent)}
+.main{display:grid;gap:20px;margin-top:12px}
+@media(min-width:760px){.main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+#map{display:block;width:100%;height:400px;cursor:grab;touch-action:none}
+.big{font-size:34px;line-height:1.15;color:var(--ink);margin:0;font-weight:500}.big.no{color:var(--none)}.big.yes{color:var(--lm)}
+dl{margin:14px 0 0}dl div{display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding:6px 0}dt{color:var(--muted)}dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+label{display:block;font-size:14px;margin-top:12px}label output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}label input{width:100%;display:block}
+</style>
+</head>
+<body><div class="app">
+<div class="row" id="mode" role="group" aria-label="When is the list made?"><button data-m="wait">User waits for the list</button><button data-m="dwell">List made while the eyes rest on a key</button><span class="spacer"></span><button data-p="field">Field typist&rsquo;s pace</button><button data-p="lab">Lab typist&rsquo;s pace</button></div>
+<div class="main"><canvas id="map" role="img" aria-label="Map of typing speed with the language model relative to the n-gram, by time per press and time per word list. The sliders set the same two values."></canvas>
+<div><p style="margin:0;color:var(--muted)">With the language model, typing is</p><p class="big" id="big"></p><p class="small" id="ci" style="margin:2px 0 0"></p>
+<label>Time to make one word list<output id="ow"></output><input type="range" id="w" min="0" max="800" step="1"></label>
+<label>Time per press<output id="os"></output><input type="range" id="s" min="0.8" max="5" step="0.01"></label>
+<dl><div><dt>N-gram</dt><dd id="a"></dd></div><div><dt>Language model</dt><dd id="b"></dd></div><div><dt>Same speed at</dt><dd id="even"></dd></div></dl></div></div>
+<p class="small" id="note"></p></div>
+<script src="data.js"></script>
+<script>
+(()=>{
+const D=window.D26,$=i=>document.getElementById(i);if(!D){document.body.textContent="data.js is missing next to this page.";return}
+const N=D.numbers,ng=N.ms.ngram/1000,DW=.5,S0=.8,S1=5,W1=.8;let s=1.74,w=N.ms.lm/1000,mode="wait";
+const eff=(x,m)=>(m||mode)=="wait"?x:Math.max(0,x-DW),ratio=(s,w,r)=>r*(s+eff(ng))/(s+eff(w)),R=N.ratio.ratio;
+const colour=v=>{const t=Math.max(-1,Math.min(1,(v-1)/.12)),c=t<0?[180,83,9]:[15,118,110],k=Math.min(1,Math.abs(t))**.8*.85;return c.map(x=>Math.round(255+(x-255)*k))};
+let M;
+function draw(){const c=$("map"),q=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*q;c.height=H*q;const g=c.getContext("2d");g.scale(q,q);
+ const L=48,B=44,T=10,E=10,pw=W-L-E,ph=H-B-T,X=v=>L+v/W1*pw,Y=v=>T+(S1-v)/(S1-S0)*ph;M={X,Y,L,T,pw,ph};
+ const n=160,m=110,im=new ImageData(n,m);for(let j=0;j<m;j++)for(let i=0;i<n;i++){const p=colour(ratio(S1-(j+.5)/m*(S1-S0),(i+.5)/n*W1,R));im.data.set([...p,255],4*(j*n+i))}
+ const o=document.createElement("canvas");o.width=n;o.height=m;o.getContext("2d").putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(o,L,T,pw,ph);
+ g.font="12px 'IBM Plex Sans',system-ui,sans-serif";g.fillStyle="#56636B";g.textAlign="center";for(let v=0;v<=800;v+=200)g.fillText(v,X(v/1000),H-B+16);g.fillText("Time to make one word list (ms)",L+pw/2,H-8);g.textAlign="right";for(let v=1;v<=5;v++)g.fillText(v,L-7,Y(v)+4);
+ g.save();g.translate(13,T+ph/2);g.rotate(-Math.PI/2);g.textAlign="center";g.fillText("Time per press (s)",0,0);g.restore();
+ // lines of equal speed: list time at which the ratio equals v
+ g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();
+ [[1,"same speed",2.2,[]],[.95,"5% slower",1.2,[5,4]],[.9,"10% slower",1.2,[5,4]],[.8,"20% slower",1.2,[5,4]],[1.03,"3% faster",1.2,[5,4]]].forEach(([v,t,lw,dash])=>{
+  const at=s=>R*(s+eff(ng))/v-s+(mode=="wait"?0:DW);g.beginPath();g.lineWidth=lw;g.setLineDash(dash);g.strokeStyle="#15232D";let any=false;
+  for(let y=S0;y<=S1;y+=.02){const x=at(y);if(x<0||(mode!="wait"&&x<=DW)){any=false;continue}any?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));any=true}g.stroke();
+  for(const y of [4.6,3.9,3.2,2.4,1.7]){const x=at(y);if(x>.03+(mode=="wait"?0:DW)&&x<.64){g.fillStyle="#15232D";g.textAlign="left";g.fillText(t,X(x)+6,Y(y)+4);break}}});
+ g.setLineDash([]);g.restore();
+ [[1.74,"field typist"],[4.39,"lab typist"]].forEach(([y,t])=>{const x=N.ms.lm/1000;g.fillStyle="#fff";g.strokeStyle="#15232D";g.lineWidth=1.5;g.beginPath();g.arc(X(x),Y(y),4.5,0,7);g.fill();g.stroke()});
+ g.strokeStyle="#15232D";g.lineWidth=1;g.globalAlpha=.45;g.beginPath();g.moveTo(X(w),T);g.lineTo(X(w),T+ph);g.moveTo(L,Y(s));g.lineTo(L+pw,Y(s));g.stroke();g.globalAlpha=1;
+ g.fillStyle="#F59E0B";g.lineWidth=2;g.beginPath();g.arc(X(w),Y(s),8,0,7);g.fill();g.stroke();
+ const v=ratio(s,w,R),d=100*(v-1),wpm=(sv,x)=>12/((1-sv)*(s+eff(x)));
+ $("big").textContent=Math.abs(d)<.05?"equally fast":`${Math.abs(d).toFixed(1)}% ${d>0?"faster":"slower"}`;$("big").className="big "+(d>=.05?"yes":d<=-.05?"no":"");
+ const f=x=>(x>=0?"+":"−")+Math.abs(x).toFixed(1)+"%";$("ci").textContent=`95% interval ${f(100*(ratio(s,w,N.ratio.ci[0])-1))} to ${f(100*(ratio(s,w,N.ratio.ci[1])-1))}. The bar set beforehand was +5%.`;
+ $("a").textContent=wpm(N.saving.ngram,ng).toFixed(1)+" words per minute";$("b").textContent=wpm(N.saving.lm,w).toFixed(1)+" words per minute";
+ $("even").textContent=Math.round(1000*(R*(s+eff(ng))-s+(mode=="wait"?0:DW)))+" ms per list";
+ $("ow").textContent=Math.round(1000*w)+" ms";$("os").textContent=s.toFixed(2)+" s";$("w").value=1000*w;$("s").value=s;
+ document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mode));
+ document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",s==(b.dataset.p=="field"?1.74:4.39)))}
+const drag=e=>{const r=$("map").getBoundingClientRect();w=Math.max(0,Math.min(W1,(e.clientX-r.left-M.L)/M.pw*W1));s=Math.max(S0,Math.min(S1,S1-(e.clientY-r.top-M.T)/M.ph*(S1-S0)));draw()};
+$("map").onpointerdown=e=>{$("map").setPointerCapture(e.pointerId);drag(e)};$("map").onpointermove=e=>{if(e.buttons)drag(e)};
+$("w").oninput=()=>{w=$("w").value/1000;draw()};$("s").oninput=()=>{s=+$("s").value;draw()};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{s=b.dataset.p=="field"?1.74:4.39;w=N.ms.lm/1000;draw()});
+$("note").textContent=`Drag the orange point. White points: the two real typing speeds with the list time measured on an Apple M2 processor (${Math.round(N.ms.lm)} ms; n-gram ${Math.round(N.ms.ngram)} ms). Computed from the average presses of ${N.typists} simulated typists fitted to the field typist; the language model here does not see the partner's sentence.`;
+addEventListener("resize",draw);draw();
+})();
+</script></body></html>
