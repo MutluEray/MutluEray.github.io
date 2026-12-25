@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch a muscle signal become spikes</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--ink:#15232D;--ink2:#3B4A54;--muted:#5F6B73;--rule:#D5DCD9;--paper:#F5F7F6;--card:#fff;--acc:#0B6B66;--bad:#B23A48}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--paper);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 28px;margin-bottom:16px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;font-size:13px;color:var(--muted);margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+button{font:inherit;font-size:14px;min-height:36px;padding:4px 13px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink2);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+#play{background:var(--acc);border-color:var(--acc);color:#fff;min-width:92px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.explain{margin:0 0 10px;color:var(--ink2)}
+canvas{display:block;width:100%}
+.time{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:10px}
+.time input{flex:1;min-width:120px;accent-color:var(--acc);height:28px}
+.now{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink2);white-space:nowrap}
+#say{margin:12px 0 0;font-size:16px;min-height:3em}
+#say b.ok{color:var(--acc)}#say b.no{color:var(--bad)}
+#all{margin:4px 0 0;color:var(--muted);font-size:14px}
+h2{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:21px;line-height:1.3;margin:0 0 4px}
+#delta{margin:8px 0 0;min-height:1.5em}
+.small{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <fieldset><legend>Encoder</legend><div class="seg" id="enc"></div></fieldset>
+  <fieldset><legend>Spike budget per trial</legend><div class="seg" id="bud"></div></fieldset>
+</div>
+
+<section class="box" aria-labelledby="h1">
+  <h2 id="h1">One gesture, from muscle to decision</h2>
+  <p class="explain" id="explain"></p>
+  <div class="ctl">
+    <fieldset><legend>Person</legend><div class="seg" id="who"></div></fieldset>
+    <fieldset><legend>True gesture</legend><div class="seg" id="ges"></div></fieldset>
+  </div>
+  <canvas id="cv" role="img" aria-label="Muscle signal, spikes and the network's confidence over one trial"></canvas>
+  <p class="small" style="margin:2px 0 0">Solid line: the guess is right. Dotted line: it is wrong. Dashed line: confidence needed to commit.</p>
+  <div class="time"><button id="play" type="button">Play</button>
+    <input id="seek" type="range" min="1" aria-label="Position in the trial"><span class="now" id="now"></span></div>
+  <p id="say" aria-live="polite"></p>
+  <p id="all"></p>
+</section>
+
+<section class="box" aria-labelledby="h2">
+  <h2 id="h2">All 22 people: swap the encoder, then swap the network</h2>
+  <div class="ctl" style="margin:10px 0 6px"><fieldset><legend id="netleg">Network</legend><div class="seg" id="net"></div></fieldset></div>
+  <canvas id="pc" role="img" aria-label="Accuracy of each person for the chosen encoder and network"></canvas>
+  <p id="delta" aria-live="polite"></p>
+  <p class="small">Each dot is one person on session 3, mean of five training runs. The other two networks were tested at one budget only.</p>
+</section>
+<script src="demo_data.js"></script>
+<script>
+(function(){
+const D=window.DEMO,$=i=>document.getElementById(i);
+if(!D){document.body.textContent='The demo data could not be loaded.';return}
+const T=D.T,NAME={rate:'Rate',latency:'Latency',delta:'Delta',learned:'Learned'},
+COL={rate:'#0B6B66',latency:'#A9660F',delta:'#5B4B8A',learned:'#B23A48'},
+NET={wide:'Wide (main)',deep:'Deep',recurrent:'Recurrent'},
+EXP={rate:'Rate: the stronger the signal, the more spikes.',
+latency:'Latency: one spike per short frame. The stronger the signal, the earlier it comes.',
+delta:'Delta: a spike each time the signal has moved up or down by a set step.',
+learned:'Learned: a small filter, trained with the network, decides when to spike. Its lines do not belong to single electrodes.'};
+const INK='#15232D',MUT='#5F6B73',RULE='#D5DCD9',FONT='"IBM Plex Sans",system-ui,sans-serif';
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const people=[...new Set(D.trials.map(t=>t.who))];
+const S={enc:'rate',bud:D.key,who:people[1],ges:0,net:'wide',t:T};
+let prev=null,playing=false,last=0,run,emg,spk,cum;
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const key=()=>S.enc+'|'+S.net+'|'+S.bud;
+
+function seg(id,items,label,prop){items.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=label(v);
+  b.onclick=()=>{if(S[prop]===v)return;const o=key();S[prop]=v;if(prop==='bud'&&v!==D.key)S.net='wide';
+    if(key()!==o)prev=o;if(prop!=='net'){stop();S.t=T}pick();sync()};
+  b.dataset.v=v;$(id).append(b)})}
+seg('enc',D.encoders,v=>NAME[v],'enc');seg('bud',D.budgets,v=>v,'bud');seg('who',people,v=>v,'who');
+seg('ges',[0,1,2,3],v=>'Pinch '+(v+1),'ges');seg('net',D.nets,v=>NET[v],'net');
+$('seek').max=T;
+
+function idx(){return D.trials.findIndex(t=>t.who===S.who&&t.gesture===S.ges)}
+function pick(){const i=idx();run=D.runs[i+'|'+S.enc+'|'+S.bud];
+  if(!run.S){run.S=bytes(run.s);run.C=bytes(run.c)}
+  emg=D.trials[i].E||(D.trials[i].E=bytes(D.trials[i].emg));spk=run.S;
+  cum=new Uint16Array(T+1);for(let t=0;t<T;t++){let n=0;for(let k=0;k<16;k++)n+=on(t,k);cum[t+1]=cum[t]+n}}
+const on=(t,k)=>{const p=t*16+k;return spk[p>>3]>>(7-(p&7))&1};
+function sync(){for(const p of ['enc','bud','who','ges','net'])for(const b of $(p).children){b.setAttribute('aria-pressed',String(S[p])===b.dataset.v);
+    if(p==='net')b.disabled=S.bud!==D.key&&b.dataset.v!=='wide'}
+  $('netleg').textContent=S.bud===D.key?'Network':'Network (the others: choose budget '+D.key+')';
+  $('explain').textContent=EXP[S.enc];
+  const parts=D.encoders.map(e=>{const r=D.runs[idx()+'|'+e+'|'+S.bud];return NAME[e]+' '+(r.a===S.ges?'right':'wrong')+(r.t<T?' after '+r.t:', never confident')});
+  $('all').textContent='All four on this trial: '+parts.join('; ')+' (samples).';draw();dots()}
+
+function ctx(cv,h){const w=cv.clientWidth,r=window.devicePixelRatio||1;cv.style.height=h+'px';cv.width=w*r;cv.height=h*r;const c=cv.getContext('2d');c.scale(r,r);c.clearRect(0,0,w,h);return [c,w]}
+function label(c,t,x,y,col,al,sz){c.fillStyle=col||MUT;c.textAlign=al||'left';c.font=(sz||13)+'px '+FONT;c.fillText(t,x,y)}
+function draw(){const H=466,[c,w]=ctx($('cv'),H),L=4,R=w-4,X=t=>L+(R-L)*t/T,col=COL[S.enc],now=S.t;
+  label(c,'Muscle signal, 8 electrodes',L,13);
+  let mx=1;for(const v of emg)mx=Math.max(mx,Math.abs(v-128));
+  for(let k=0;k<8;k++){const y0=47+k*18;c.beginPath();for(let t=0;t<now;t++){const y=y0-(emg[t*8+k]-128)/mx*15;t?c.lineTo(X(t+.5),y):c.moveTo(X(.5),y)}
+    c.strokeStyle=INK;c.lineWidth=.9;c.stroke()}
+  const ry=208,rh=6.5;label(c,'Spikes sent to the network, 16 lines',L,ry-9);
+  c.fillStyle='#F0F3F2';c.fillRect(L,ry,R-L,16*rh);
+  c.fillStyle=col;const sw=Math.max(1.6,(R-L)/T*.85);
+  for(let t=0;t<now;t++)for(let k=0;k<16;k++)if(on(t,k))c.fillRect(X(t),ry+k*rh+.75,sw,rh-1.5);
+  const cy=344,ch=100,Y=p=>cy+ch*(1-p);label(c,'Network\u2019s confidence in its current guess',L,cy-10);
+  c.strokeStyle=RULE;c.lineWidth=1;for(const p of [0,.5,1]){c.beginPath();c.moveTo(L,Y(p));c.lineTo(R,Y(p));c.stroke()}
+  if(run.cut<=1){c.setLineDash([4,4]);c.strokeStyle=MUT;c.beginPath();c.moveTo(L,Y(run.cut));c.lineTo(R,Y(run.cut));c.stroke();c.setLineDash([])}
+  let a=0;while(a<now){let b=a;const g=run.C[a]&3;while(b<now&&(run.C[b]&3)===g)b++;const ok=g===S.ges;
+    c.beginPath();for(let t=a;t<b;t++){const y=Y((run.C[t]>>2)/63);t>a?c.lineTo(X(t+.5),y):c.moveTo(X(.5+t),y)}if(b<now)c.lineTo(X(b+.5),Y((run.C[b-1]>>2)/63));
+    c.strokeStyle=ok?INK:MUT;c.lineWidth=2.4;c.setLineDash(ok?[]:[3,3]);c.stroke();c.setLineDash([]);
+    if(X(b)-X(a)>52)label(c,'Pinch '+(g+1),(X(a)+X(b))/2,Y(0)+15,ok?INK:MUT,'center',12);a=b}
+  if(run.t<T&&now>=run.t){const x=X(run.t);c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.moveTo(x,32);c.lineTo(x,Y(0));c.stroke();
+    c.fillStyle=INK;c.beginPath();c.moveTo(x-6,24);c.lineTo(x+6,24);c.lineTo(x,32);c.fill();const rt=x>w-110;label(c,'commits',x+(rt?-9:9),31,INK,rt?'right':'left')}
+  if(now<T){c.strokeStyle='#A9B4B0';c.lineWidth=1;c.beginPath();c.moveTo(X(now),32);c.lineTo(X(now),Y(0));c.stroke()}
+  $('seek').value=now;$('now').textContent='Sample '+now+' of '+T+' \u00b7 '+cum[now]+' spikes';
+  const g=(run.C[now-1]&3),res=()=>{const ok=run.a===S.ges;return '<b class="'+(ok?'ok':'no')+'">'+(ok?'Right.':'Wrong, it was Pinch '+(S.ges+1)+'.')+'</b>'};
+  const m=now>=run.t&&run.t<T?'Committed to Pinch '+(run.a+1)+' after '+run.t+' samples and '+cum[run.t]+' spikes. '+res():
+    now>=T?'Never confident enough to commit. Final answer after all '+T+' samples: Pinch '+(run.a+1)+'. '+res():'Leaning towards Pinch '+(g+1)+', not confident enough yet.';
+  if($('say').innerHTML!==m)$('say').innerHTML=m}
+
+function dots(){const v=D.scores[key()],H=214,[c,w]=ctx($('pc'),H),L=14,R=w-14,X=p=>L+(R-L)*(p-20)/80,base=162;
+  c.strokeStyle=RULE;c.lineWidth=1;for(let p=20;p<=100;p+=20){c.beginPath();c.moveTo(X(p),40);c.lineTo(X(p),base+6);c.stroke();label(c,p+'%',X(p),base+22,MUT,p===20?'left':p===100?'right':'center',12)}
+  label(c,'Correct answers (guessing: 25%)',w/2,base+42,MUT,'center',12);
+  const seen={};[...v].sort((a,b)=>a-b).forEach(p=>{const q=Math.round(p/2.5);seen[q]=(seen[q]||0)+1;c.fillStyle=COL[S.enc]+'B0';c.beginPath();c.arc(X(p),base-4-(seen[q]-1)*12,5.2,0,7);c.fill()});
+  const m=mean(v);if(prev){const o=mean(D.scores[prev]);c.strokeStyle='#8A969C';c.setLineDash([4,3]);c.lineWidth=1.6;c.beginPath();c.moveTo(X(o),34);c.lineTo(X(o),base+6);c.stroke();c.setLineDash([])}
+  c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.moveTo(X(m),30);c.lineTo(X(m),base+6);c.stroke();label(c,'Mean '+m.toFixed(1)+'%',Math.max(50,Math.min(w-50,X(m))),20,INK,'center',14);
+  let s='Mean '+m.toFixed(1)+'%. Now swap the encoder or the network and compare the shift.';
+  if(prev){const [e,n,b]=prev.split('|'),d=m-mean(D.scores[prev]),f=[];if(e!==S.enc)f.push(NAME[e]+' to '+NAME[S.enc]+' encoder');if(n!==S.net)f.push(NET[n].replace(' (main)','')+' to '+NET[S.net].replace(' (main)','')+' network');if(+b!==S.bud)f.push(b+' to '+S.bud+' spikes');
+    s=(f.join(', ')||'Same setting')+': '+(d>=0?'+':'\u2212')+Math.abs(d).toFixed(1)+' points (dashed line: before). A simple non-spiking classifier averages '+D.baseline.toFixed(1)+'%.'}
+  $('delta').textContent=s}
+
+function stop(){playing=false;$('play').textContent='Play'}
+function tick(ts){if(!playing)return;if(!last)last=ts;const n=(ts-last)/1000*40;if(n>=1){S.t=Math.min(T,S.t+Math.floor(n));last=ts;draw()}
+  if(S.t>=T){stop();return}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing){stop();return}if(S.t>=T)S.t=1;playing=true;last=0;$('play').textContent='Pause';requestAnimationFrame(tick)};
+$('seek').oninput=e=>{stop();S.t=+e.target.value;draw()};
+let W=0;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;draw();dots()}});
+pick();sync();if(document.fonts)document.fonts.ready.then(()=>{draw();dots()});
+})();
+</script>
+</body>
+</html>
